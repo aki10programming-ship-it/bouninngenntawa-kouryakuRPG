@@ -65,31 +65,93 @@
 
         /* Fireworks & Confetti Animations for Victory Clear Effect */
         @keyframes confettiFall {
-            0% { transform: translateY(-20px) rotate(0deg); opacity: 1; }
-            100% { transform: translateY(350px) rotate(720deg); opacity: 0; }
+            0% { transform: translateY(-20px) translateX(0) rotate(0deg); opacity: 1; }
+            50% { transform: translateY(50vh) translateX(25px) rotate(360deg); opacity: 1; }
+            100% { transform: translateY(105vh) translateX(-20px) rotate(720deg); opacity: 0; }
         }
         .confetti-piece {
-            position: absolute;
-            width: 10px;
-            height: 14px;
+            position: fixed;
             pointer-events: none;
             z-index: 100;
-            animation: confettiFall 2.5s ease-out forwards;
+            animation: confettiFall 2.8s cubic-bezier(0.25, 0.46, 0.45, 0.94) forwards;
         }
 
         @keyframes fireworkBurst {
             0% { transform: scale(0); opacity: 1; }
-            50% { transform: scale(1.5); opacity: 0.8; }
-            100% { transform: scale(2.2); opacity: 0; }
+            45% { transform: scale(1.4); opacity: 0.95; }
+            100% { transform: scale(2.4); opacity: 0; }
         }
         .firework-effect {
-            position: absolute;
-            width: 120px;
-            height: 120px;
+            position: fixed;
+            width: 140px;
+            height: 140px;
             border-radius: 50%;
             pointer-events: none;
-            z-index: 90;
-            animation: fireworkBurst 1.2s ease-out forwards;
+            z-index: 95;
+            animation: fireworkBurst 1.1s ease-out forwards;
+        }
+
+        @keyframes fireworkSpark {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            100% { transform: translate(var(--tx), var(--ty)) scale(0.2); opacity: 0; }
+        }
+        .firework-spark {
+            position: fixed;
+            width: 7px;
+            height: 7px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 98;
+            animation: fireworkSpark 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes victoryRaysSpin {
+            0% { transform: translate(-50%, -50%) rotate(0deg); }
+            100% { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+        .victory-sunburst {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            width: 150vmax;
+            height: 150vmax;
+            background: repeating-conic-gradient(
+                from 0deg,
+                rgba(250, 204, 21, 0.14) 0deg 12deg,
+                transparent 12deg 24deg,
+                rgba(236, 72, 153, 0.12) 24deg 36deg,
+                transparent 36deg 48deg
+            );
+            pointer-events: none;
+            animation: victoryRaysSpin 16s linear infinite;
+        }
+
+        @keyframes victoryBannerPop {
+            0% { transform: scale(0.3) rotate(-6deg); opacity: 0; }
+            55% { transform: scale(1.12) rotate(2deg); opacity: 1; }
+            80% { transform: scale(0.97) rotate(-1deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+        .victory-banner-pop {
+            animation: victoryBannerPop 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        @keyframes victoryDance {
+            0%, 100% { transform: translateY(0) scale(1) rotate(0deg); }
+            25% { transform: translateY(-16px) scale(1.12) rotate(-8deg); }
+            50% { transform: translateY(0) scale(1.05) rotate(0deg); }
+            75% { transform: translateY(-16px) scale(1.12) rotate(8deg); }
+        }
+        .animate-victory-dance {
+            animation: victoryDance 0.55s ease-in-out infinite;
+        }
+
+        @keyframes stageFlash {
+            0% { opacity: 0.9; }
+            100% { opacity: 0; }
+        }
+        .victory-flash {
+            animation: stageFlash 0.7s ease-out forwards;
         }
     </style>
 </head>
@@ -173,6 +235,11 @@
             </button>
             <button onclick="openAchievementModal()" class="flex-1 bg-amber-600 hover:bg-amber-500 text-white font-bold py-3 px-6 rounded-2xl shadow-lg border border-amber-400/50 transition active:scale-95 flex items-center justify-center gap-2">
                 🏆 実績
+            </button>
+        </div>
+        <div class="w-full max-w-md flex justify-center">
+            <button onclick="startYarirafiStage()" class="w-full bg-gradient-to-r from-pink-600 via-fuchsia-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-black py-3 px-6 rounded-2xl shadow-[0_0_25px_rgba(236,72,153,0.45)] border border-pink-400/60 transition active:scale-95 flex items-center justify-center gap-2">
+                🔥 特別戦：やりらふぃー決戦！
             </button>
         </div>
     </div>
@@ -271,11 +338,23 @@
             </div>
 
             <!-- Rhythm Stage Arena Container -->
-            <div class="w-full h-64 sm:h-80 bg-gradient-to-b from-stone-900 via-zinc-900 to-slate-950 rounded-2xl border-2 border-stone-700 relative flex items-center justify-center px-2 sm:px-8 overflow-hidden shadow-2xl">
+            <div id="rhythm-arena" class="w-full h-64 sm:h-80 bg-gradient-to-b from-stone-900 via-zinc-900 to-slate-950 rounded-2xl border-2 border-stone-700 relative flex items-center justify-center px-2 sm:px-8 overflow-hidden shadow-2xl">
+                <!-- Victory Cut-in Overlay inside Rhythm Arena -->
+                <div id="rhythm-victory-cutin" class="absolute inset-0 z-40 pointer-events-none hidden flex flex-col items-center justify-center bg-gradient-to-t from-pink-950/80 via-purple-900/60 to-amber-500/30">
+                    <div id="rhythm-victory-flash" class="absolute inset-0 bg-white pointer-events-none opacity-0"></div>
+                    <div class="victory-banner-pop flex flex-col items-center gap-1 px-6 py-3 rounded-2xl bg-slate-950/85 border-2 border-yellow-300 shadow-[0_0_40px_rgba(250,204,21,0.9)]">
+                        <div class="text-xs sm:text-sm font-black tracking-widest text-pink-400">✨ YARIRAFI BATTLE CLEAR ✨</div>
+                        <div class="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 drop-shadow">
+                            VICTORY!!
+                        </div>
+                        <div class="text-xs sm:text-sm font-bold text-amber-200">👑 完璧なリズムで制覇！ 👑</div>
+                    </div>
+                </div>
+
                 <!-- Center Character Dancing -->
                 <div class="flex flex-col items-center justify-end z-20 h-full pb-4">
                     <div class="relative flex flex-col items-center">
-                        <div class="absolute -top-16 flex flex-col items-center animate-bounce">
+                        <div id="yarirafi-dancer" class="absolute -top-16 flex flex-col items-center animate-bounce">
                             <svg class="w-20 h-20 drop-shadow-[0_0_12px_rgba(236,72,153,0.9)]" viewBox="0 0 100 100">
                                 <circle cx="50" cy="25" r="9" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
                                 <path d="M43 19 Q50 13 57 19" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
@@ -326,17 +405,26 @@
     </div>
 
     <!-- Victory Modal for Rhythm Game -->
-    <div id="rhythm-result-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-60 flex items-center justify-center p-4 hidden relative overflow-hidden">
-        <!-- Confetti & Fireworks Container -->
-        <div id="victory-effects-container" class="absolute inset-0 pointer-events-none z-50 overflow-hidden"></div>
+    <div id="rhythm-result-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[60] flex items-center justify-center p-4 hidden overflow-hidden">
+        <!-- Victory Sunburst Rays -->
+        <div id="victory-sunburst" class="victory-sunburst hidden"></div>
 
-        <div class="bg-slate-900 border-2 border-pink-400 w-full max-w-md rounded-3xl p-8 shadow-[0_0_60px_rgba(236,72,153,0.5)] flex flex-col items-center gap-6 text-center relative z-10">
-            <div class="text-6xl animate-bounce" id="fnf-result-emoji">🏆</div>
+        <!-- Confetti & Fireworks Container -->
+        <div id="victory-effects-container" class="fixed inset-0 pointer-events-none z-[70] overflow-hidden"></div>
+
+        <div id="rhythm-result-card" class="bg-slate-900/95 border-2 border-pink-400 w-full max-w-md rounded-3xl p-8 shadow-[0_0_60px_rgba(236,72,153,0.5)] flex flex-col items-center gap-5 text-center relative z-[80]">
+            <div id="fnf-result-rank" class="hidden px-4 py-1 rounded-full bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-500 text-slate-950 font-black text-xs tracking-widest shadow-[0_0_20px_rgba(250,204,21,0.8)]">
+                RANK SS
+            </div>
+            <div class="text-6xl animate-bounce drop-shadow-[0_0_20px_rgba(250,204,21,0.7)]" id="fnf-result-emoji">🏆</div>
             <div>
                 <h2 class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 via-pink-400 to-yellow-300 animate-pulse" id="fnf-result-title">クリア！</h2>
-                <p class="text-slate-300 text-sm mt-2" id="fnf-result-desc">リズムステージに勝利しました！</p>
+                <p class="text-slate-300 text-sm mt-2 leading-relaxed" id="fnf-result-desc">リズムステージに勝利しました！</p>
             </div>
-            <button onclick="closeRhythmGame()" class="w-full bg-gradient-to-r from-pink-500 via-purple-600 to-cyan-500 hover:from-pink-400 hover:to-cyan-400 text-white font-bold py-3.5 px-8 rounded-2xl shadow-lg transition active:scale-95 border border-pink-300/40">ホームに戻る</button>
+            <div class="flex gap-3 w-full">
+                <button onclick="openRhythmGame()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg transition active:scale-95 border border-pink-400/40">🔄 もう一回</button>
+                <button onclick="closeRhythmGame()" class="flex-1 bg-gradient-to-r from-pink-500 via-purple-600 to-cyan-500 hover:from-pink-400 hover:to-cyan-400 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg transition active:scale-95 border border-pink-300/40">ホームに戻る</button>
+            </div>
         </div>
     </div>
 
@@ -362,15 +450,17 @@
     </div>
 
     <!-- Stage Clear Modal -->
-    <div id="clear-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-slate-900 border border-cyan-500/50 w-full max-w-md rounded-3xl p-8 shadow-2xl flex flex-col items-center gap-6 text-center">
-            <div class="text-5xl animate-bounce">🎉</div>
+    <div id="clear-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden overflow-hidden">
+        <div id="stage-victory-sunburst" class="victory-sunburst hidden"></div>
+        <div id="stage-victory-effects-container" class="fixed inset-0 pointer-events-none z-[55] overflow-hidden"></div>
+        <div id="clear-modal-card" class="bg-slate-900 border border-cyan-500/50 w-full max-w-md rounded-3xl p-8 shadow-2xl flex flex-col items-center gap-6 text-center relative z-[60]">
+            <div id="clear-modal-emoji" class="text-5xl animate-bounce">🎉</div>
             <div>
-                <h2 class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400">ステージクリア！</h2>
-                <p class="text-slate-300 text-sm mt-2">すべての敵を討伐し、塔を制覇しました！ +30コイン獲得！</p>
+                <h2 id="clear-modal-title" class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400">ステージクリア！</h2>
+                <p id="clear-modal-desc" class="text-slate-300 text-sm mt-2">すべての敵を討伐し、塔を制覇しました！ +30コイン獲得！</p>
             </div>
             <div class="flex gap-3 w-full">
-                <button onclick="nextStage()" class="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3 px-6 rounded-2xl shadow-lg transition active:scale-95">次のステージ ➡️</button>
+                <button id="clear-next-btn" onclick="nextStage()" class="flex-1 bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-white font-bold py-3 px-6 rounded-2xl shadow-lg transition active:scale-95">次のステージ ➡️</button>
             </div>
         </div>
     </div>
@@ -439,8 +529,29 @@
         let fnfInterval = null;
         let fnfAudioCtx = null;
         let fnfNextNoteSpawnTime = 0;
-        let fnfSongTotalNotes = 22;
+        let fnfSongTotalNotes = 24;
         let fnfSpawnedCount = 0;
+        let victoryTimeouts = [];
+
+        function clearVictoryEffects() {
+            victoryTimeouts.forEach(id => clearTimeout(id));
+            victoryTimeouts = [];
+            ['victory-effects-container', 'stage-victory-effects-container'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.innerHTML = '';
+            });
+            const cutin = document.getElementById('rhythm-victory-cutin');
+            if (cutin) cutin.classList.add('hidden');
+            const dancer = document.getElementById('yarirafi-dancer');
+            if (dancer) {
+                dancer.classList.remove('animate-victory-dance');
+                dancer.classList.add('animate-bounce');
+            }
+            const sunburst = document.getElementById('victory-sunburst');
+            if (sunburst) sunburst.classList.add('hidden');
+            const stageSunburst = document.getElementById('stage-victory-sunburst');
+            if (stageSunburst) stageSunburst.classList.add('hidden');
+        }
 
         const cyberBassNotes = [110.00, 123.47, 146.83, 164.81, 196.00, 220.00];
         const cyberLeadNotes = [440.00, 523.25, 659.25, 783.99, 880.00, 1046.50];
@@ -482,6 +593,7 @@
 
         function openRhythmGame() {
             initAudioContext();
+            clearVictoryEffects();
             document.getElementById('rhythm-modal').classList.remove('hidden');
             document.getElementById('rhythm-result-modal').classList.add('hidden');
             fnfActive = true;
@@ -489,7 +601,9 @@
             fnfHealth = 70;
             fnfNotes = [];
             fnfSongTime = 0;
+            fnfNextNoteSpawnTime = 0;
             fnfSpawnedCount = 0;
+            document.getElementById('fnf-notes-container').innerHTML = '';
             updateFNFUI();
 
             if (fnfInterval) clearInterval(fnfInterval);
@@ -523,7 +637,8 @@
                 let container = document.getElementById('fnf-notes-container');
                 container.innerHTML = '';
 
-                fnfNotes.forEach((note, index) => {
+                for (let index = fnfNotes.length - 1; index >= 0; index--) {
+                    const note = fnfNotes[index];
                     note.y += note.speed;
                     if (note.y > 105 && !note.hit) {
                         fnfHealth -= 4;
@@ -547,7 +662,7 @@
                         el.innerHTML = symbols[note.lane];
                         container.appendChild(el);
                     }
-                });
+                }
 
                 updateFNFUI();
 
@@ -565,6 +680,7 @@
         function closeRhythmGame() {
             fnfActive = false;
             if (fnfInterval) clearInterval(fnfInterval);
+            clearVictoryEffects();
             document.getElementById('rhythm-modal').classList.add('hidden');
             document.getElementById('rhythm-result-modal').classList.add('hidden');
         }
@@ -641,6 +757,7 @@
         function evaluateSongResult() {
             fnfActive = false;
             if (fnfInterval) clearInterval(fnfInterval);
+            clearVictoryEffects();
 
             // クリア条件: 9,000点以上でクリア
             let success = (fnfScore >= 9000);
@@ -648,72 +765,157 @@
             let titleEl = document.getElementById('fnf-result-title');
             let descEl = document.getElementById('fnf-result-desc');
             let emojiEl = document.getElementById('fnf-result-emoji');
+            let rankEl = document.getElementById('fnf-result-rank');
+            let resultCard = document.getElementById('rhythm-result-card');
 
             if (success) {
-                emojiEl.innerText = "👑";
-                titleEl.innerText = "🎉 STAGE CLEAR!! 🎉";
-                descEl.innerHTML = `獲得スコア: <b class="text-pink-400 text-lg">${fnfScore}点</b> (9000点以上達成！)<br>見事なダンススキルでやりらふぃー戦クリア成功！<br><span class="text-amber-300 font-bold text-base mt-1 inline-block">🪙 300コイン獲得！</span>`;
-                
                 userData.coins += 300;
                 saveUserData();
 
-                // 勝利演出（紙吹雪＆花火効果＆ファンファーレ効果音）の発動
-                triggerVictoryEffects();
+                // ステージ上の勝利カットイン＆ダンス演出＆ファンファーレを先に発動
+                const cutin = document.getElementById('rhythm-victory-cutin');
+                const flash = document.getElementById('rhythm-victory-flash');
+                const dancer = document.getElementById('yarirafi-dancer');
+
+                if (dancer) {
+                    dancer.classList.remove('animate-bounce');
+                    dancer.classList.add('animate-victory-dance');
+                }
+                if (cutin) cutin.classList.remove('hidden');
+                if (flash) {
+                    flash.classList.remove('victory-flash');
+                    void flash.offsetWidth;
+                    flash.classList.add('victory-flash');
+                }
                 playVictoryFanfare();
+
+                let rank = 'RANK S';
+                if (fnfScore >= 10350) rank = 'RANK SSS (PERFECT!)';
+                else if (fnfScore >= 9900) rank = 'RANK SS';
+
+                rankEl.innerText = rank;
+                rankEl.classList.remove('hidden');
+                resultCard.classList.remove('border-rose-500');
+                resultCard.classList.add('border-yellow-300');
+
+                emojiEl.innerText = "👑";
+                titleEl.innerText = "🎉 STAGE CLEAR!! 🎉";
+                descEl.innerHTML = `獲得スコア: <b id="fnf-animated-score" class="text-pink-400 text-xl">0点</b> <span class="text-xs text-cyan-300">(9,000点以上達成！)</span><br>見事なダンススキルでやりらふぃー戦に勝利！<br><span class="text-amber-300 font-bold text-base mt-2 inline-block animate-bounce">🪙 +300コイン獲得！</span>`;
+
+                const modalTimer = setTimeout(() => {
+                    document.getElementById('victory-sunburst').classList.remove('hidden');
+                    document.getElementById('rhythm-result-modal').classList.remove('hidden');
+                    triggerVictoryEffects('victory-effects-container');
+                    animateScoreCount('fnf-animated-score', fnfScore);
+                }, 850);
+                victoryTimeouts.push(modalTimer);
             } else {
+                rankEl.classList.add('hidden');
+                resultCard.classList.remove('border-yellow-300');
+                resultCard.classList.add('border-rose-500');
+
                 emojiEl.innerText = "💥";
                 titleEl.innerText = "FAILED… 9000スコア未満";
                 descEl.innerHTML = `獲得スコア: <b>${fnfScore}点</b> (クリアには9,000点以上必要)<br>あと少し！リズムに合わせてノーツをタップしよう！`;
+                document.getElementById('rhythm-result-modal').classList.remove('hidden');
             }
-
-            document.getElementById('rhythm-result-modal').classList.remove('hidden');
         }
 
-        // クリア勝利演出 (紙吹雪 & 花火エフェクト生成)
-        function triggerVictoryEffects() {
-            const container = document.getElementById('victory-effects-container');
+        function animateScoreCount(elementId, targetScore) {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const duration = 700;
+            const start = performance.now();
+            function tick(now) {
+                const progress = Math.min((now - start) / duration, 1);
+                const eased = 1 - Math.pow(1 - progress, 3);
+                el.innerText = `${Math.floor(targetScore * eased).toLocaleString()}点`;
+                if (progress < 1) requestAnimationFrame(tick);
+            }
+            requestAnimationFrame(tick);
+        }
+
+        // クリア勝利演出 (紙吹雪 & 花火パーティクルエフェクト生成)
+        function triggerVictoryEffects(containerId = 'victory-effects-container') {
+            const container = document.getElementById(containerId);
+            if (!container) return;
             container.innerHTML = '';
 
             const colors = ['#ec4899', '#06b6d4', '#facc15', '#a855f7', '#3b82f6', '#10b981', '#f43f5e'];
 
-            // 紙吹雪を40個生成
-            for (let i = 0; i < 40; i++) {
+            // 紙吹雪を60個生成 (画面全体へ落下)
+            for (let i = 0; i < 60; i++) {
                 const confetti = document.createElement('div');
                 confetti.className = 'confetti-piece';
-                confetti.style.left = `${Math.random() * 100}%`;
-                confetti.style.top = `${-20 - Math.random() * 50}px`;
+                const size = 7 + Math.random() * 8;
+                confetti.style.width = `${size}px`;
+                confetti.style.height = `${size * (Math.random() > 0.4 ? 1.4 : 1)}px`;
+                confetti.style.borderRadius = Math.random() > 0.7 ? '50%' : '2px';
+                confetti.style.left = `${Math.random() * 100}vw`;
+                confetti.style.top = `${-20 - Math.random() * 80}px`;
                 confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
-                confetti.style.animationDelay = `${Math.random() * 1.5}s`;
-                confetti.style.animationDuration = `${2 + Math.random() * 1.5}s`;
+                confetti.style.animationDelay = `${Math.random() * 1.4}s`;
+                confetti.style.animationDuration = `${2.2 + Math.random() * 1.6}s`;
                 container.appendChild(confetti);
             }
 
-            // 花火エフェクトを複数生成
-            for (let i = 0; i < 5; i++) {
-                setTimeout(() => {
+            // 花火エフェクト + 放射状パーティクル火花を複数回打ち上げ
+            for (let i = 0; i < 6; i++) {
+                const timerId = setTimeout(() => {
+                    const cx = 15 + Math.random() * 70;
+                    const cy = 15 + Math.random() * 55;
+                    const color = colors[Math.floor(Math.random() * colors.length)];
+
                     const firework = document.createElement('div');
                     firework.className = 'firework-effect';
-                    firework.style.left = `${15 + Math.random() * 70}%`;
-                    firework.style.top = `${20 + Math.random() * 50}%`;
-                    const color = colors[Math.floor(Math.random() * colors.length)];
-                    firework.style.background = `radial-gradient(circle, ${color} 10%, transparent 70%)`;
-                    firework.style.boxShadow = `0 0 25px ${color}`;
+                    firework.style.left = `calc(${cx}vw - 70px)`;
+                    firework.style.top = `calc(${cy}vh - 70px)`;
+                    firework.style.background = `radial-gradient(circle, ${color} 12%, transparent 70%)`;
+                    firework.style.boxShadow = `0 0 30px ${color}`;
                     container.appendChild(firework);
 
-                    setTimeout(() => firework.remove(), 1200);
-                }, i * 300);
+                    for (let p = 0; p < 14; p++) {
+                        const spark = document.createElement('div');
+                        spark.className = 'firework-spark';
+                        const angle = (Math.PI * 2 * p) / 14 + (Math.random() * 0.25);
+                        const dist = 55 + Math.random() * 70;
+                        spark.style.left = `${cx}vw`;
+                        spark.style.top = `${cy}vh`;
+                        spark.style.backgroundColor = colors[(p + i) % colors.length];
+                        spark.style.boxShadow = `0 0 10px ${colors[(p + i) % colors.length]}`;
+                        spark.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+                        spark.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+                        container.appendChild(spark);
+                        const sparkCleanup = setTimeout(() => spark.remove(), 1000);
+                        victoryTimeouts.push(sparkCleanup);
+                    }
+
+                    const fwCleanup = setTimeout(() => firework.remove(), 1150);
+                    victoryTimeouts.push(fwCleanup);
+                }, i * 320);
+                victoryTimeouts.push(timerId);
             }
         }
 
         // クリア時のファンファーレ音（Web Audio API）
         function playVictoryFanfare() {
+            initAudioContext();
             if (!fnfAudioCtx) return;
             try {
-                const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
-                notes.forEach((freq, i) => {
-                    setTimeout(() => {
-                        playCyberSynth(freq, 'triangle', 0.4, 0.2, 4000);
-                    }, i * 120);
+                const melody = [
+                    { freq: 523.25, delay: 0, dur: 0.18 },    // C5
+                    { freq: 659.25, delay: 110, dur: 0.18 },  // E5
+                    { freq: 783.99, delay: 220, dur: 0.18 },  // G5
+                    { freq: 1046.50, delay: 340, dur: 0.55 }, // C6
+                    { freq: 783.99, delay: 480, dur: 0.16 },  // G5
+                    { freq: 1046.50, delay: 620, dur: 0.75 }, // C6
+                    { freq: 1318.51, delay: 620, dur: 0.75 }  // E6 harmony
+                ];
+                melody.forEach(note => {
+                    const tid = setTimeout(() => {
+                        playCyberSynth(note.freq, 'triangle', note.dur, 0.18, 4500);
+                    }, note.delay);
+                    victoryTimeouts.push(tid);
                 });
             } catch(e) {}
         }
@@ -1300,6 +1502,11 @@
         }
 
         function initGame(stageNum) {
+            clearVictoryEffects();
+            if (stageNum === 99) {
+                initYarirafiGame();
+                return;
+            }
             currentStage = stageNum;
             const config = getStageConfig(stageNum);
             player.value = config.playerVal;
@@ -1442,16 +1649,52 @@
             });
 
             if (enemiesLeft === 0) {
+                const isYarirafi = (currentStage === 99);
+                const bonusCoins = isYarirafi ? 150 : 30;
                 if (currentStage === 5 && !userData.achievements.stage5) {
                     userData.achievements.stage5 = true;
                     userData.coins += 100;
                 }
-                userData.coins += 30;
+                userData.coins += bonusCoins;
                 saveUserData();
+                document.getElementById('game-coins').innerText = userData.coins;
 
-                setTimeout(() => {
-                    document.getElementById('clear-modal').classList.remove('hidden');
-                }, 300);
+                const emojiEl = document.getElementById('clear-modal-emoji');
+                const titleEl = document.getElementById('clear-modal-title');
+                const descEl = document.getElementById('clear-modal-desc');
+                const nextBtn = document.getElementById('clear-next-btn');
+                const cardEl = document.getElementById('clear-modal-card');
+                const sunburstEl = document.getElementById('stage-victory-sunburst');
+
+                if (isYarirafi) {
+                    emojiEl.innerText = '👑';
+                    titleEl.innerText = '🔥 やりらふぃー戦 完全勝利！ 🔥';
+                    titleEl.className = 'text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 animate-pulse';
+                    descEl.innerHTML = 'やりらふぃーキングを撃破し、クラブを制覇した！<br><span class="text-amber-300 font-bold text-base mt-1 inline-block">🪙 +150コイン獲得！</span>';
+                    nextBtn.innerText = '🏠 ステージ1へ';
+                    cardEl.className = 'bg-slate-900/95 border-2 border-pink-400 w-full max-w-md rounded-3xl p-8 shadow-[0_0_60px_rgba(236,72,153,0.6)] flex flex-col items-center gap-6 text-center relative z-[60]';
+
+                    const clearTimer = setTimeout(() => {
+                        sunburstEl.classList.remove('hidden');
+                        document.getElementById('clear-modal').classList.remove('hidden');
+                        triggerVictoryEffects('stage-victory-effects-container');
+                        playVictoryFanfare();
+                    }, 300);
+                    victoryTimeouts.push(clearTimer);
+                } else {
+                    emojiEl.innerText = '🎉';
+                    titleEl.innerText = 'ステージクリア！';
+                    titleEl.className = 'text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400';
+                    descEl.innerText = 'すべての敵を討伐し、塔を制覇しました！ +30コイン獲得！';
+                    nextBtn.innerText = '次のステージ ➡️';
+                    cardEl.className = 'bg-slate-900 border border-cyan-500/50 w-full max-w-md rounded-3xl p-8 shadow-2xl flex flex-col items-center gap-6 text-center relative z-[60]';
+                    sunburstEl.classList.add('hidden');
+
+                    const clearTimer = setTimeout(() => {
+                        document.getElementById('clear-modal').classList.remove('hidden');
+                    }, 300);
+                    victoryTimeouts.push(clearTimer);
+                }
             }
         }
 
@@ -1467,14 +1710,25 @@
         }
 
         function nextStage() {
+            clearVictoryEffects();
             document.getElementById('clear-modal').classList.add('hidden');
-            currentStage++;
+            currentStage = (currentStage === 99) ? 1 : currentStage + 1;
             initGame(currentStage);
         }
 
         function openStageSelect() {
             const list = document.getElementById('stage-list');
             list.innerHTML = '';
+
+            const specialBtn = document.createElement('button');
+            specialBtn.className = `col-span-3 p-3 rounded-xl font-black border transition bg-gradient-to-r from-pink-600 to-purple-600 border-pink-400 text-white hover:brightness-110 shadow-lg`;
+            specialBtn.innerText = `🔥 特別戦：やりらふぃー決戦！`;
+            specialBtn.onclick = () => {
+                initYarirafiGame();
+                closeStageSelect();
+            };
+            list.appendChild(specialBtn);
+
             for (let i = 1; i <= maxStages; i++) {
                 const btn = document.createElement('button');
                 btn.className = `p-3 rounded-xl font-bold border transition ${i === currentStage ? 'bg-cyan-600 border-cyan-400 text-white' : 'bg-slate-800 border-slate-700 hover:bg-slate-700 text-slate-300'}`;
