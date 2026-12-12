@@ -312,18 +312,18 @@
 
     <!-- Rhythm Game Modal -->
     <div id="rhythm-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4 hidden">
-        <div class="bg-slate-950 border-2 border-pink-400 w-full max-w-4xl rounded-3xl p-4 sm:p-6 shadow-[0_0_80px_rgba(236,72,153,0.5)] flex flex-col items-center gap-3 relative overflow-hidden">
+        <div id="rhythm-modal-card" class="bg-slate-950 border-2 border-pink-400 w-full max-w-4xl rounded-3xl p-4 sm:p-6 shadow-[0_0_80px_rgba(236,72,153,0.5)] flex flex-col items-center gap-3 relative overflow-hidden">
             <div class="absolute inset-0 bg-gradient-to-tr from-cyan-950/30 via-purple-950/20 to-pink-950/30 cyber-bg-glow pointer-events-none"></div>
             <div class="absolute top-0 left-0 right-0 h-2 bg-gradient-to-r from-cyan-400 via-fuchsia-500 to-pink-500 animate-pulse"></div>
             
             <div class="flex justify-between items-center w-full z-10 bg-slate-900/80 p-3 rounded-2xl border border-pink-500/40">
                 <div class="flex items-center gap-3">
-                    <span class="bg-pink-600 text-white font-black px-3 py-1 rounded-xl text-xs sm:text-sm animate-pulse shadow-[0_0_15px_rgba(236,72,153,0.8)]">リズムステージ</span>
+                    <span id="fnf-stage-badge" class="bg-pink-600 text-white font-black px-3 py-1 rounded-xl text-xs sm:text-sm animate-pulse shadow-[0_0_15px_rgba(236,72,153,0.8)]">リズムステージ</span>
                     <span class="text-amber-400 font-black text-sm sm:text-base" id="fnf-score">スコア: 0</span>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="flex flex-col items-end">
-                        <span class="text-[10px] text-slate-300 font-bold">クリア条件: 9,000点以上</span>
+                        <span id="fnf-clear-cond" class="text-[10px] text-slate-300 font-bold">クリア条件: 9,000点以上</span>
                         <div class="w-32 sm:w-40 bg-slate-950 h-3.5 rounded-full border border-pink-500/50 overflow-hidden shadow-inner flex items-center">
                             <div id="fnf-health-bar" class="h-full bg-gradient-to-r from-cyan-400 via-purple-500 to-pink-500 w-1/2 transition-all duration-150"></div>
                         </div>
@@ -338,7 +338,7 @@
                 <div id="rhythm-victory-cutin" class="absolute inset-0 z-40 pointer-events-none hidden flex flex-col items-center justify-center bg-gradient-to-t from-pink-950/80 via-purple-900/60 to-amber-500/30">
                     <div id="rhythm-victory-flash" class="absolute inset-0 bg-white pointer-events-none opacity-0"></div>
                     <div class="victory-banner-pop flex flex-col items-center gap-1 px-6 py-3 rounded-2xl bg-slate-950/85 border-2 border-yellow-300 shadow-[0_0_40px_rgba(250,204,21,0.9)]">
-                        <div class="text-xs sm:text-sm font-black tracking-widest text-pink-400">✨ YARIRAFI BATTLE CLEAR ✨</div>
+                        <div id="cutin-subtitle" class="text-xs sm:text-sm font-black tracking-widest text-pink-400">✨ YARIRAFI BATTLE CLEAR ✨</div>
                         <div class="text-3xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 drop-shadow">
                             VICTORY!!
                         </div>
@@ -350,7 +350,7 @@
                 <div class="flex flex-col items-center justify-end z-20 h-full pb-4">
                     <div class="relative flex flex-col items-center">
                         <div id="yarirafi-dancer" class="absolute -top-16 flex flex-col items-center animate-bounce">
-                            <svg class="w-20 h-20 drop-shadow-[0_0_12px_rgba(236,72,153,0.9)]" viewBox="0 0 100 100">
+                            <svg id="yarirafi-dancer-svg" class="w-20 h-20 drop-shadow-[0_0_12px_rgba(236,72,153,0.9)]" viewBox="0 0 100 100">
                                 <circle cx="50" cy="25" r="9" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
                                 <path d="M43 19 Q50 13 57 19" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
                                 <line x1="50" y1="34" x2="50" y2="60" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
@@ -359,7 +359,7 @@
                                 <line x1="50" y1="60" x2="32" y2="82" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
                                 <line x1="50" y1="60" x2="68" y2="84" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
                             </svg>
-                            <span class="bg-pink-600 text-white font-black text-[10px] px-2 py-0.5 rounded-full shadow-lg border border-pink-400 whitespace-nowrap">やりらふぃー</span>
+                            <span id="yarirafi-dancer-name" class="bg-pink-600 text-white font-black text-[10px] px-2 py-0.5 rounded-full shadow-lg border border-pink-400 whitespace-nowrap">やりらふぃー</span>
                         </div>
                     </div>
                 </div>
@@ -395,12 +395,17 @@
                 <button ontouchstart="handleFNFTap(2)" onmousedown="handleFNFTap(2)" class="bg-slate-900 hover:bg-pink-900/50 active:bg-pink-600 border-2 border-pink-400 p-3 rounded-2xl font-bold text-lg shadow-lg text-pink-300 transition">⬇️</button>
                 <button ontouchstart="handleFNFTap(3)" onmousedown="handleFNFTap(3)" class="bg-slate-900 hover:bg-amber-900/50 active:bg-amber-600 border-2 border-amber-400 p-3 rounded-2xl font-bold text-lg shadow-lg text-amber-300 transition">➡️</button>
             </div>
-            <p class="text-xs text-pink-300 text-center font-bold bg-slate-900/90 px-4 py-1.5 rounded-xl border border-pink-500/30">🎵 キーボードの [←][↑][↓][→] または [A][W][S][D] キー、または画面下のボタンでノーツをタップ！ (9,000点以上でクリア)</p>
+            <p id="fnf-help-text" class="text-xs text-pink-300 text-center font-bold bg-slate-900/90 px-4 py-1.5 rounded-xl border border-pink-500/30">🎵 キーボードの [←][↑][↓][→] または [A][W][S][D] キー、または画面下のボタンでノーツをタップ！ (9,000点以上でクリア)</p>
         </div>
     </div>
 
     <!-- Victory Modal for Rhythm Game -->
     <div id="rhythm-result-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[60] flex items-center justify-center p-4 hidden overflow-hidden">
+        <!-- Awakened Yarirafi Battle Button (Top-Right on Victory) -->
+        <button id="awakened-battle-btn" onclick="openRhythmGame('awakened')" class="hidden fixed top-4 right-4 sm:top-6 sm:right-6 z-[90] bg-gradient-to-r from-red-600 via-amber-500 to-fuchsia-600 hover:brightness-110 active:scale-95 text-white font-black text-xs sm:text-sm px-4 py-2.5 rounded-2xl border-2 border-yellow-300 shadow-[0_0_25px_rgba(245,158,11,0.85)] animate-pulse transition flex items-center gap-1.5 cursor-pointer">
+            ⚡ 覚醒やりらふぃーと戦う
+        </button>
+
         <!-- Victory Sunburst Rays -->
         <div id="victory-sunburst" class="victory-sunburst hidden"></div>
 
@@ -417,7 +422,7 @@
                 <p class="text-slate-300 text-sm mt-2 leading-relaxed" id="fnf-result-desc">リズムステージに勝利しました！</p>
             </div>
             <div class="flex gap-3 w-full">
-                <button onclick="openRhythmGame()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg transition active:scale-95 border border-pink-400/40">🔄 もう一回</button>
+                <button onclick="openRhythmGame(fnfMode)" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg transition active:scale-95 border border-pink-400/40">🔄 もう一回</button>
                 <button onclick="closeRhythmGame()" class="flex-1 bg-gradient-to-r from-pink-500 via-purple-600 to-cyan-500 hover:from-pink-400 hover:to-cyan-400 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg transition active:scale-95 border border-pink-300/40">ホームに戻る</button>
             </div>
         </div>
@@ -485,7 +490,8 @@
                 stage5: false,
                 gachaMaster: false,
                 collector: false,
-                trueYarirafi: false
+                trueYarirafi: false,
+                awakenedYarirafi: false
             }
         };
 
@@ -505,7 +511,8 @@
             hero: { name: '勇者', color: '#facc15', stroke: '#ca8a04', desc: '伝説の輝く勇者' },
             mage: { name: '魔法使い', color: '#a855f7', stroke: '#7e22ce', desc: '神秘的な魔導士' },
             god: { name: '神', color: '#ffffff', stroke: '#e2e8f0', desc: '全知全能の神' },
-            yarirafi: { name: 'やりらふぃー', color: '#ec4899', stroke: '#db2777', desc: 'やりらふぃー戦に勝利した限定スキン' }
+            yarirafi: { name: 'やりらふぃー', color: '#ec4899', stroke: '#db2777', desc: 'やりらふぃー戦に勝利した限定スキン' },
+            awakened_yarirafi: { name: '覚醒やりらふぃー', color: '#facc15', stroke: '#dc2626', desc: '覚醒やりらふぃー戦を制覇した伝説のスキン' }
         };
 
         const achievementsData = [
@@ -513,13 +520,15 @@
             { id: 'stage5', title: '塔の征服者', desc: 'ステージ5をクリアする', reward: 100 },
             { id: 'gachaMaster', title: 'ガチャ愛好家', desc: 'スキンガチャを3回まわす', reward: 80 },
             { id: 'collector', title: '神の祝福', desc: 'シークレットスキン「神」を入手する', reward: 300 },
-            { id: 'trueYarirafi', title: '真のやりらふぃー', desc: 'やりらふぃー戦に勝利する', reward: 100, secret: true }
+            { id: 'trueYarirafi', title: '真のやりらふぃー', desc: 'やりらふぃー戦に勝利する', reward: 100, secret: true },
+            { id: 'awakenedYarirafi', title: '覚醒を制する者', desc: '覚醒やりらふぃー戦に勝利する', reward: 300, secret: true }
         ];
 
         /* ==========================================================
            Rhythm Engine with Web Audio Synthesizer
            ========================================================== */
         let fnfActive = false;
+        let fnfMode = 'normal';
         let fnfScore = 0;
         let fnfHealth = 70;
         let fnfNotes = [];
@@ -530,6 +539,47 @@
         let fnfSongTotalNotes = 24;
         let fnfSpawnedCount = 0;
         let victoryTimeouts = [];
+
+        const rhythmModeConfig = {
+            normal: {
+                badgeText: 'リズムステージ',
+                badgeClass: 'bg-pink-600 text-white font-black px-3 py-1 rounded-xl text-xs sm:text-sm animate-pulse shadow-[0_0_15px_rgba(236,72,153,0.8)]',
+                cardClass: 'bg-slate-950 border-2 border-pink-400 w-full max-w-4xl rounded-3xl p-4 sm:p-6 shadow-[0_0_80px_rgba(236,72,153,0.5)] flex flex-col items-center gap-3 relative overflow-hidden',
+                arenaClass: 'w-full h-64 sm:h-80 bg-gradient-to-b from-stone-900 via-zinc-900 to-slate-950 rounded-2xl border-2 border-stone-700 relative flex items-center justify-center px-2 sm:px-8 overflow-hidden shadow-2xl',
+                dancerName: 'やりらふぃー',
+                dancerBadgeClass: 'bg-pink-600 text-white font-black text-[10px] px-2 py-0.5 rounded-full shadow-lg border border-pink-400 whitespace-nowrap',
+                totalNotes: 24,
+                noteSpeed: 1.6,
+                spawnBaseMs: 550,
+                spawnJitterMs: 150,
+                targetScore: 9000,
+                clearCoins: 100,
+                achievementId: 'trueYarirafi',
+                achievementTitle: '真のやりらふぃー',
+                skinId: 'yarirafi',
+                skinName: 'やりらふぃー',
+                cutinSubtitle: '✨ YARIRAFI BATTLE CLEAR ✨'
+            },
+            awakened: {
+                badgeText: '⚡ 覚醒やりらふぃー戦',
+                badgeClass: 'bg-gradient-to-r from-red-600 via-amber-500 to-fuchsia-600 text-white font-black px-3 py-1 rounded-xl text-xs sm:text-sm animate-pulse shadow-[0_0_20px_rgba(245,158,11,0.9)]',
+                cardClass: 'bg-slate-950 border-2 border-yellow-300 w-full max-w-4xl rounded-3xl p-4 sm:p-6 shadow-[0_0_90px_rgba(245,158,11,0.6)] flex flex-col items-center gap-3 relative overflow-hidden',
+                arenaClass: 'w-full h-64 sm:h-80 bg-gradient-to-b from-rose-950/90 via-purple-950 to-slate-950 rounded-2xl border-2 border-amber-400/70 relative flex items-center justify-center px-2 sm:px-8 overflow-hidden shadow-2xl',
+                dancerName: '⚡ 覚醒やりらふぃー',
+                dancerBadgeClass: 'bg-gradient-to-r from-amber-500 to-red-600 text-white font-black text-[10px] px-2.5 py-0.5 rounded-full shadow-[0_0_12px_rgba(250,204,21,0.9)] border border-yellow-300 whitespace-nowrap',
+                totalNotes: 32,
+                noteSpeed: 2.25,
+                spawnBaseMs: 360,
+                spawnJitterMs: 140,
+                targetScore: 11000,
+                clearCoins: 300,
+                achievementId: 'awakenedYarirafi',
+                achievementTitle: '覚醒を制する者',
+                skinId: 'awakened_yarirafi',
+                skinName: '覚醒やりらふぃー',
+                cutinSubtitle: '⚡ AWAKENED YARIRAFI CLEAR ⚡'
+            }
+        };
 
         function clearVictoryEffects() {
             victoryTimeouts.forEach(id => clearTimeout(id));
@@ -549,6 +599,8 @@
             if (sunburst) sunburst.classList.add('hidden');
             const stageSunburst = document.getElementById('stage-victory-sunburst');
             if (stageSunburst) stageSunburst.classList.add('hidden');
+            const awakenedBtn = document.getElementById('awakened-battle-btn');
+            if (awakenedBtn) awakenedBtn.classList.add('hidden');
         }
 
         const cyberBassNotes = [110.00, 123.47, 146.83, 164.81, 196.00, 220.00];
@@ -589,17 +641,68 @@
             } catch(e) {}
         }
 
-        function openRhythmGame() {
+        function renderYarirafiDancer(mode) {
+            const svg = document.getElementById('yarirafi-dancer-svg');
+            const nameEl = document.getElementById('yarirafi-dancer-name');
+            const cfg = rhythmModeConfig[mode] || rhythmModeConfig.normal;
+            if (nameEl) {
+                nameEl.innerText = cfg.dancerName;
+                nameEl.className = cfg.dancerBadgeClass;
+            }
+            if (!svg) return;
+            if (mode === 'awakened') {
+                svg.className = 'w-20 h-20 drop-shadow-[0_0_18px_rgba(250,204,21,0.95)]';
+                svg.innerHTML = `
+                    <path d="M36 16 L43 5 L50 13 L57 5 L64 16 Z" fill="#facc15" stroke="#dc2626" stroke-width="2"/>
+                    <circle cx="50" cy="25" r="9" fill="#fde047" stroke="#dc2626" stroke-width="2.5"/>
+                    <rect x="41" y="22" width="8" height="5" rx="1" fill="#09090b" stroke="#facc15" stroke-width="1.2"/>
+                    <rect x="51" y="22" width="8" height="5" rx="1" fill="#09090b" stroke="#facc15" stroke-width="1.2"/>
+                    <line x1="50" y1="34" x2="50" y2="60" stroke="#ec4899" stroke-width="6.5" stroke-linecap="round"/>
+                    <line x1="50" y1="42" x2="25" y2="24" stroke="#facc15" stroke-width="4.5" stroke-linecap="round"/>
+                    <line x1="50" y1="42" x2="75" y2="24" stroke="#facc15" stroke-width="4.5" stroke-linecap="round"/>
+                    <line x1="50" y1="60" x2="32" y2="82" stroke="#06b6d4" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="50" y1="60" x2="68" y2="84" stroke="#06b6d4" stroke-width="5" stroke-linecap="round"/>
+                `;
+            } else {
+                svg.className = 'w-20 h-20 drop-shadow-[0_0_12px_rgba(236,72,153,0.9)]';
+                svg.innerHTML = `
+                    <circle cx="50" cy="25" r="9" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                    <path d="M43 19 Q50 13 57 19" fill="none" stroke="#475569" stroke-width="3" stroke-linecap="round"/>
+                    <line x1="50" y1="34" x2="50" y2="60" stroke="#f8fafc" stroke-width="6" stroke-linecap="round"/>
+                    <line x1="50" y1="42" x2="28" y2="30" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="50" y1="42" x2="72" y2="30" stroke="#f8fafc" stroke-width="4" stroke-linecap="round"/>
+                    <line x1="50" y1="60" x2="32" y2="82" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+                    <line x1="50" y1="60" x2="68" y2="84" stroke="#0f172a" stroke-width="5" stroke-linecap="round"/>
+                `;
+            }
+        }
+
+        function openRhythmGame(mode = 'normal') {
             initAudioContext();
             clearVictoryEffects();
+            fnfMode = rhythmModeConfig[mode] ? mode : 'normal';
+            const cfg = rhythmModeConfig[fnfMode];
+
             document.getElementById('rhythm-modal').classList.remove('hidden');
             document.getElementById('rhythm-result-modal').classList.add('hidden');
+
+            document.getElementById('rhythm-modal-card').className = cfg.cardClass;
+            document.getElementById('rhythm-arena').className = cfg.arenaClass;
+            const badge = document.getElementById('fnf-stage-badge');
+            badge.innerText = cfg.badgeText;
+            badge.className = cfg.badgeClass;
+            document.getElementById('fnf-clear-cond').innerText = `クリア条件: ${cfg.targetScore.toLocaleString()}点以上`;
+            document.getElementById('fnf-help-text').innerText = `🎵 キーボードの [←][↑][↓][→] または [A][W][S][D] キー、または画面下のボタンでノーツをタップ！ (${cfg.targetScore.toLocaleString()}点以上でクリア)`;
+            document.getElementById('cutin-subtitle').innerText = cfg.cutinSubtitle;
+            renderYarirafiDancer(fnfMode);
+
             fnfActive = true;
             fnfScore = 0;
             fnfHealth = 70;
             fnfNotes = [];
             fnfSongTime = 0;
             fnfNextNoteSpawnTime = 0;
+            fnfSongTotalNotes = cfg.totalNotes;
             fnfSpawnedCount = 0;
             document.getElementById('fnf-notes-container').innerHTML = '';
             updateFNFUI();
@@ -612,11 +715,11 @@
                 fnfSongTime += 50;
 
                 if (beatStep % 2 === 0) {
-                    let bFreq = cyberBassNotes[(beatStep / 2) % cyberBassNotes.length];
-                    playCyberSynth(bFreq, 'sawtooth', 0.18, 0.1, 1200);
+                    let bFreq = cyberBassNotes[(beatStep / 2) % cyberBassNotes.length] * (fnfMode === 'awakened' ? 1.25 : 1);
+                    playCyberSynth(bFreq, 'sawtooth', 0.18, 0.1, fnfMode === 'awakened' ? 1800 : 1200);
                 }
                 if (beatStep % 4 === 0) {
-                    let lFreq = cyberLeadNotes[(beatStep / 4) % cyberLeadNotes.length];
+                    let lFreq = cyberLeadNotes[(beatStep / 4) % cyberLeadNotes.length] * (fnfMode === 'awakened' ? 1.25 : 1);
                     playCyberSynth(lFreq, 'square', 0.12, 0.06, 3000);
                 }
 
@@ -626,10 +729,10 @@
                         id: Math.random(),
                         lane: lane,
                         y: 0,
-                        speed: 1.6
+                        speed: cfg.noteSpeed
                     });
                     fnfSpawnedCount++;
-                    fnfNextNoteSpawnTime = fnfSongTime + 550 + Math.random() * 150;
+                    fnfNextNoteSpawnTime = fnfSongTime + cfg.spawnBaseMs + Math.random() * cfg.spawnJitterMs;
                 }
 
                 let container = document.getElementById('fnf-notes-container');
@@ -752,18 +855,19 @@
             else if (['ArrowRight', 'd', 'D'].includes(e.key)) { e.preventDefault(); handleFNFTap(3); }
         });
 
-        function grantYarirafiVictoryRewards() {
-            const newlyUnlockedAchievement = !userData.achievements.trueYarirafi;
-            const newlyUnlockedSkin = !userData.unlockedSkins.includes('yarirafi');
+        function grantYarirafiVictoryRewards(mode = 'normal') {
+            const cfg = rhythmModeConfig[mode] || rhythmModeConfig.normal;
+            const newlyUnlockedAchievement = !userData.achievements[cfg.achievementId];
+            const newlyUnlockedSkin = !userData.unlockedSkins.includes(cfg.skinId);
 
-            userData.achievements.trueYarirafi = true;
+            userData.achievements[cfg.achievementId] = true;
             if (newlyUnlockedSkin) {
-                userData.unlockedSkins.push('yarirafi');
+                userData.unlockedSkins.push(cfg.skinId);
             }
-            userData.coins += 100;
+            userData.coins += cfg.clearCoins;
             saveUserData();
 
-            return { newlyUnlockedAchievement, newlyUnlockedSkin };
+            return { newlyUnlockedAchievement, newlyUnlockedSkin, cfg };
         }
 
         function evaluateSongResult() {
@@ -771,17 +875,18 @@
             if (fnfInterval) clearInterval(fnfInterval);
             clearVictoryEffects();
 
-            // クリア条件: 9,000点以上でクリア
-            let success = (fnfScore >= 9000);
+            const cfg = rhythmModeConfig[fnfMode] || rhythmModeConfig.normal;
+            let success = (fnfScore >= cfg.targetScore);
 
             let titleEl = document.getElementById('fnf-result-title');
             let descEl = document.getElementById('fnf-result-desc');
             let emojiEl = document.getElementById('fnf-result-emoji');
             let rankEl = document.getElementById('fnf-result-rank');
             let resultCard = document.getElementById('rhythm-result-card');
+            let awakenedBtn = document.getElementById('awakened-battle-btn');
 
             if (success) {
-                const rewards = grantYarirafiVictoryRewards();
+                const rewards = grantYarirafiVictoryRewards(fnfMode);
 
                 // ステージ上の勝利カットイン＆ダンス演出＆ファンファーレを先に発動
                 const cutin = document.getElementById('rhythm-victory-cutin');
@@ -800,9 +905,10 @@
                 }
                 playVictoryFanfare();
 
+                const maxPossible = cfg.totalNotes * 450;
                 let rank = 'RANK S';
-                if (fnfScore >= 10350) rank = 'RANK SSS (PERFECT!)';
-                else if (fnfScore >= 9900) rank = 'RANK SS';
+                if (fnfScore >= maxPossible - 450) rank = 'RANK SSS (PERFECT!)';
+                else if (fnfScore >= maxPossible - 1350) rank = 'RANK SS';
 
                 rankEl.innerText = rank;
                 rankEl.classList.remove('hidden');
@@ -811,31 +917,36 @@
 
                 const unlockLines = [];
                 if (rewards.newlyUnlockedAchievement) {
-                    unlockLines.push(`<span class="text-pink-300 font-bold text-sm block mt-1">🏆 隠し実績「真のやりらふぃー」解放！</span>`);
+                    unlockLines.push(`<span class="text-pink-300 font-bold text-sm block mt-1">🏆 隠し実績「${cfg.achievementTitle}」解放！</span>`);
                 }
                 if (rewards.newlyUnlockedSkin) {
-                    unlockLines.push(`<span class="text-cyan-300 font-bold text-sm block mt-0.5">👕 スキン「やりらふぃー」獲得！</span>`);
+                    unlockLines.push(`<span class="text-cyan-300 font-bold text-sm block mt-0.5">👕 スキン「${cfg.skinName}」獲得！</span>`);
                 }
 
+                const victoryTargetText = fnfMode === 'awakened' ? '覚醒やりらふぃー戦に完全勝利！' : 'やりらふぃー戦に勝利！';
                 emojiEl.innerText = "👑";
-                titleEl.innerText = "🎉 STAGE CLEAR!! 🎉";
-                descEl.innerHTML = `獲得スコア: <b id="fnf-animated-score" class="text-pink-400 text-xl">0点</b> <span class="text-xs text-cyan-300">(9,000点以上達成！)</span><br>見事なダンススキルでやりらふぃー戦に勝利！${unlockLines.join('')}<span class="text-amber-300 font-bold text-base mt-2 inline-block animate-bounce">🪙 +100コイン獲得！</span>`;
+                titleEl.innerText = fnfMode === 'awakened' ? "⚡ AWAKENED CLEAR!! ⚡" : "🎉 STAGE CLEAR!! 🎉";
+                descEl.innerHTML = `獲得スコア: <b id="fnf-animated-score" class="text-pink-400 text-xl">0点</b> <span class="text-xs text-cyan-300">(${cfg.targetScore.toLocaleString()}点以上達成！)</span><br>見事なダンススキルで${victoryTargetText}${unlockLines.join('')}<span class="text-amber-300 font-bold text-base mt-2 inline-block animate-bounce">🪙 +${cfg.clearCoins}コイン獲得！</span>`;
 
                 const modalTimer = setTimeout(() => {
                     document.getElementById('victory-sunburst').classList.remove('hidden');
                     document.getElementById('rhythm-result-modal').classList.remove('hidden');
+                    if (awakenedBtn && fnfMode === 'normal') {
+                        awakenedBtn.classList.remove('hidden');
+                    }
                     triggerVictoryEffects('victory-effects-container');
                     animateScoreCount('fnf-animated-score', fnfScore);
                 }, 850);
                 victoryTimeouts.push(modalTimer);
             } else {
+                if (awakenedBtn) awakenedBtn.classList.add('hidden');
                 rankEl.classList.add('hidden');
                 resultCard.classList.remove('border-yellow-300');
                 resultCard.classList.add('border-rose-500');
 
                 emojiEl.innerText = "💥";
-                titleEl.innerText = "FAILED… 9000スコア未満";
-                descEl.innerHTML = `獲得スコア: <b>${fnfScore}点</b> (クリアには9,000点以上必要)<br>あと少し！リズムに合わせてノーツをタップしよう！`;
+                titleEl.innerText = `FAILED… ${cfg.targetScore.toLocaleString()}スコア未満`;
+                descEl.innerHTML = `獲得スコア: <b>${fnfScore.toLocaleString()}点</b> (クリアには${cfg.targetScore.toLocaleString()}点以上必要)<br>あと少し！リズムに合わせてノーツをタップしよう！`;
                 document.getElementById('rhythm-result-modal').classList.remove('hidden');
             }
         }
@@ -1225,6 +1336,27 @@
 
         function renderStickFigure(type, subType, value) {
             if (type === 'player') {
+                if (userData.currentSkin === 'awakened_yarirafi') {
+                    return `
+                        <div class="flex flex-col items-center justify-center relative animate-float">
+                            <div class="font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-full shadow-md border mb-1 bg-gradient-to-r from-amber-400 via-pink-500 to-cyan-400 text-slate-950 border-yellow-200">
+                                ${value}
+                            </div>
+                            <svg class="w-12 h-14 sm:w-14 sm:h-16 drop-shadow-[0_0_14px_rgba(250,204,21,0.95)]" viewBox="0 0 60 70">
+                                <path d="M22 10 L26 2 L30 7 L34 2 L38 10 Z" fill="#facc15" stroke="#dc2626" stroke-width="1.2"/>
+                                <circle cx="30" cy="14" r="6.5" fill="#fde047" stroke="#dc2626" stroke-width="2"/>
+                                <rect x="23" y="12" width="6" height="4" rx="1" fill="#09090b" stroke="#facc15" stroke-width="1"/>
+                                <rect x="31" y="12" width="6" height="4" rx="1" fill="#09090b" stroke="#facc15" stroke-width="1"/>
+                                <line x1="29" y1="14" x2="31" y2="14" stroke="#09090b" stroke-width="1.5"/>
+                                <line x1="30" y1="20.5" x2="30" y2="44" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/>
+                                <line x1="30" y1="26" x2="12" y2="15" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="30" y1="26" x2="48" y2="15" stroke="#facc15" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="30" y1="44" x2="20" y2="60" stroke="#06b6d4" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="30" y1="44" x2="40" y2="60" stroke="#06b6d4" stroke-width="3.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    `;
+                }
                 if (userData.currentSkin === 'yarirafi') {
                     return `
                         <div class="flex flex-col items-center justify-center relative animate-float">
