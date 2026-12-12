@@ -237,11 +237,6 @@
                 🏆 実績
             </button>
         </div>
-        <div class="w-full max-w-md flex justify-center">
-            <button onclick="startYarirafiStage()" class="w-full bg-gradient-to-r from-pink-600 via-fuchsia-600 to-purple-600 hover:from-pink-500 hover:to-purple-500 text-white font-black py-3 px-6 rounded-2xl shadow-[0_0_25px_rgba(236,72,153,0.45)] border border-pink-400/60 transition active:scale-95 flex items-center justify-center gap-2">
-                🔥 特別戦：やりらふぃー決戦！
-            </button>
-        </div>
     </div>
 
     <!-- Main Game Screen -->
@@ -489,7 +484,8 @@
                 firstWin: false,
                 stage5: false,
                 gachaMaster: false,
-                collector: false
+                collector: false,
+                trueYarirafi: false
             }
         };
 
@@ -508,14 +504,16 @@
             samurai: { name: '侍', color: '#dc2626', stroke: '#991b1b', desc: '誇り高き武士スタイル' },
             hero: { name: '勇者', color: '#facc15', stroke: '#ca8a04', desc: '伝説の輝く勇者' },
             mage: { name: '魔法使い', color: '#a855f7', stroke: '#7e22ce', desc: '神秘的な魔導士' },
-            god: { name: '神', color: '#ffffff', stroke: '#e2e8f0', desc: '全知全能の神' }
+            god: { name: '神', color: '#ffffff', stroke: '#e2e8f0', desc: '全知全能の神' },
+            yarirafi: { name: 'やりらふぃー', color: '#ec4899', stroke: '#db2777', desc: 'やりらふぃー戦に勝利した限定スキン' }
         };
 
         const achievementsData = [
             { id: 'firstWin', title: '初陣の勝利', desc: 'はじめての敵を倒す', reward: 50 },
             { id: 'stage5', title: '塔の征服者', desc: 'ステージ5をクリアする', reward: 100 },
             { id: 'gachaMaster', title: 'ガチャ愛好家', desc: 'スキンガチャを3回まわす', reward: 80 },
-            { id: 'collector', title: '神の祝福', desc: 'シークレットスキン「神」を入手する', reward: 300 }
+            { id: 'collector', title: '神の祝福', desc: 'シークレットスキン「神」を入手する', reward: 300 },
+            { id: 'trueYarirafi', title: '真のやりらふぃー', desc: 'やりらふぃー戦に勝利する', reward: 100, secret: true }
         ];
 
         /* ==========================================================
@@ -754,6 +752,20 @@
             else if (['ArrowRight', 'd', 'D'].includes(e.key)) { e.preventDefault(); handleFNFTap(3); }
         });
 
+        function grantYarirafiVictoryRewards() {
+            const newlyUnlockedAchievement = !userData.achievements.trueYarirafi;
+            const newlyUnlockedSkin = !userData.unlockedSkins.includes('yarirafi');
+
+            userData.achievements.trueYarirafi = true;
+            if (newlyUnlockedSkin) {
+                userData.unlockedSkins.push('yarirafi');
+            }
+            userData.coins += 100;
+            saveUserData();
+
+            return { newlyUnlockedAchievement, newlyUnlockedSkin };
+        }
+
         function evaluateSongResult() {
             fnfActive = false;
             if (fnfInterval) clearInterval(fnfInterval);
@@ -769,8 +781,7 @@
             let resultCard = document.getElementById('rhythm-result-card');
 
             if (success) {
-                userData.coins += 300;
-                saveUserData();
+                const rewards = grantYarirafiVictoryRewards();
 
                 // ステージ上の勝利カットイン＆ダンス演出＆ファンファーレを先に発動
                 const cutin = document.getElementById('rhythm-victory-cutin');
@@ -798,9 +809,17 @@
                 resultCard.classList.remove('border-rose-500');
                 resultCard.classList.add('border-yellow-300');
 
+                const unlockLines = [];
+                if (rewards.newlyUnlockedAchievement) {
+                    unlockLines.push(`<span class="text-pink-300 font-bold text-sm block mt-1">🏆 隠し実績「真のやりらふぃー」解放！</span>`);
+                }
+                if (rewards.newlyUnlockedSkin) {
+                    unlockLines.push(`<span class="text-cyan-300 font-bold text-sm block mt-0.5">👕 スキン「やりらふぃー」獲得！</span>`);
+                }
+
                 emojiEl.innerText = "👑";
                 titleEl.innerText = "🎉 STAGE CLEAR!! 🎉";
-                descEl.innerHTML = `獲得スコア: <b id="fnf-animated-score" class="text-pink-400 text-xl">0点</b> <span class="text-xs text-cyan-300">(9,000点以上達成！)</span><br>見事なダンススキルでやりらふぃー戦に勝利！<br><span class="text-amber-300 font-bold text-base mt-2 inline-block animate-bounce">🪙 +300コイン獲得！</span>`;
+                descEl.innerHTML = `獲得スコア: <b id="fnf-animated-score" class="text-pink-400 text-xl">0点</b> <span class="text-xs text-cyan-300">(9,000点以上達成！)</span><br>見事なダンススキルでやりらふぃー戦に勝利！${unlockLines.join('')}<span class="text-amber-300 font-bold text-base mt-2 inline-block animate-bounce">🪙 +100コイン獲得！</span>`;
 
                 const modalTimer = setTimeout(() => {
                     document.getElementById('victory-sunburst').classList.remove('hidden');
@@ -923,7 +942,18 @@
         function loadUserData() {
             const saved = localStorage.getItem('tower_hero_user');
             if (saved) {
-                try { userData = JSON.parse(saved); } catch(e){}
+                try {
+                    const parsed = JSON.parse(saved);
+                    userData = {
+                        ...userData,
+                        ...parsed,
+                        unlockedSkins: Array.isArray(parsed.unlockedSkins) ? parsed.unlockedSkins : ['normal'],
+                        achievements: {
+                            ...userData.achievements,
+                            ...(parsed.achievements || {})
+                        }
+                    };
+                } catch(e){}
             }
             updateHomeUI();
         }
@@ -936,6 +966,8 @@
         function updateHomeUI() {
             document.getElementById('home-coins').innerText = userData.coins;
             document.getElementById('gacha-modal-coins').innerText = userData.coins;
+            const gameCoinsEl = document.getElementById('game-coins');
+            if (gameCoinsEl) gameCoinsEl.innerText = userData.coins;
             let currentName = 'ノーマルヒーロー';
             if (skinsData[userData.currentSkin]) {
                 currentName = skinsData[userData.currentSkin].name;
@@ -1050,11 +1082,12 @@
             list.innerHTML = '';
             achievementsData.forEach(ach => {
                 const isCompleted = userData.achievements[ach.id];
+                if (ach.secret && !isCompleted) return;
                 const item = document.createElement('div');
-                item.className = `p-3 rounded-2xl border flex items-center justify-between ${isCompleted ? 'bg-amber-950/30 border-amber-500/50' : 'bg-slate-800/50 border-slate-700/60'}`;
+                item.className = `p-3 rounded-2xl border flex items-center justify-between ${isCompleted ? (ach.secret ? 'bg-pink-950/40 border-pink-400/70 shadow-[0_0_15px_rgba(236,72,153,0.25)]' : 'bg-amber-950/30 border-amber-500/50') : 'bg-slate-800/50 border-slate-700/60'}`;
                 item.innerHTML = `
                     <div>
-                        <div class="font-bold text-sm ${isCompleted ? 'text-amber-300' : 'text-slate-300'}">${ach.title} ${isCompleted ? '✅' : '🔒'}</div>
+                        <div class="font-bold text-sm ${isCompleted ? (ach.secret ? 'text-pink-300' : 'text-amber-300') : 'text-slate-300'}">${ach.secret ? '<span class="text-[10px] bg-pink-600 text-white px-1.5 py-0.5 rounded mr-1">隠し実績</span>' : ''}${ach.title} ${isCompleted ? '✅' : '🔒'}</div>
                         <div class="text-xs text-slate-400">${ach.desc}</div>
                     </div>
                     <div class="text-xs font-bold text-amber-400 bg-slate-900 px-2.5 py-1 rounded-xl border border-amber-500/30">🪙 +${ach.reward}</div>
@@ -1192,6 +1225,28 @@
 
         function renderStickFigure(type, subType, value) {
             if (type === 'player') {
+                if (userData.currentSkin === 'yarirafi') {
+                    return `
+                        <div class="flex flex-col items-center justify-center relative animate-float">
+                            <div class="font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-full shadow-md border mb-1 bg-gradient-to-r from-pink-500 to-cyan-400 text-white border-pink-300">
+                                ${value}
+                            </div>
+                            <svg class="w-12 h-14 sm:w-14 sm:h-16 drop-shadow-[0_0_10px_rgba(236,72,153,0.9)]" viewBox="0 0 60 70">
+                                <circle cx="30" cy="14" r="6.5" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+                                <path d="M23 9 Q30 4 37 9" fill="none" stroke="#a855f7" stroke-width="2.5" stroke-linecap="round"/>
+                                <rect x="23" y="12" width="6" height="4" rx="1" fill="#09090b" stroke="#06b6d4" stroke-width="1"/>
+                                <rect x="31" y="12" width="6" height="4" rx="1" fill="#09090b" stroke="#06b6d4" stroke-width="1"/>
+                                <line x1="29" y1="14" x2="31" y2="14" stroke="#09090b" stroke-width="1.5"/>
+                                <line x1="30" y1="20.5" x2="30" y2="44" stroke="#ec4899" stroke-width="4" stroke-linecap="round"/>
+                                <line x1="30" y1="26" x2="14" y2="18" stroke="#ec4899" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="30" y1="26" x2="46" y2="18" stroke="#ec4899" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="30" y1="44" x2="20" y2="60" stroke="#06b6d4" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="30" y1="44" x2="40" y2="60" stroke="#06b6d4" stroke-width="3.5" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    `;
+                }
+
                 let skin = skinsData[userData.currentSkin] || skinsData.normal;
                 let skinColor = skin.color;
                 let skinStroke = skin.stroke;
@@ -1650,14 +1705,10 @@
 
             if (enemiesLeft === 0) {
                 const isYarirafi = (currentStage === 99);
-                const bonusCoins = isYarirafi ? 150 : 30;
                 if (currentStage === 5 && !userData.achievements.stage5) {
                     userData.achievements.stage5 = true;
                     userData.coins += 100;
                 }
-                userData.coins += bonusCoins;
-                saveUserData();
-                document.getElementById('game-coins').innerText = userData.coins;
 
                 const emojiEl = document.getElementById('clear-modal-emoji');
                 const titleEl = document.getElementById('clear-modal-title');
@@ -1667,10 +1718,19 @@
                 const sunburstEl = document.getElementById('stage-victory-sunburst');
 
                 if (isYarirafi) {
+                    const rewards = grantYarirafiVictoryRewards();
+                    const unlockLines = [];
+                    if (rewards.newlyUnlockedAchievement) {
+                        unlockLines.push(`<span class="text-pink-300 font-bold text-sm block mt-1">🏆 隠し実績「真のやりらふぃー」解放！</span>`);
+                    }
+                    if (rewards.newlyUnlockedSkin) {
+                        unlockLines.push(`<span class="text-cyan-300 font-bold text-sm block mt-0.5">👕 スキン「やりらふぃー」獲得！</span>`);
+                    }
+
                     emojiEl.innerText = '👑';
                     titleEl.innerText = '🔥 やりらふぃー戦 完全勝利！ 🔥';
                     titleEl.className = 'text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-pink-400 to-cyan-300 animate-pulse';
-                    descEl.innerHTML = 'やりらふぃーキングを撃破し、クラブを制覇した！<br><span class="text-amber-300 font-bold text-base mt-1 inline-block">🪙 +150コイン獲得！</span>';
+                    descEl.innerHTML = `やりらふぃーキングを撃破し、クラブを制覇した！${unlockLines.join('')}<span class="text-amber-300 font-bold text-base mt-1 inline-block">🪙 +100コイン獲得！</span>`;
                     nextBtn.innerText = '🏠 ステージ1へ';
                     cardEl.className = 'bg-slate-900/95 border-2 border-pink-400 w-full max-w-md rounded-3xl p-8 shadow-[0_0_60px_rgba(236,72,153,0.6)] flex flex-col items-center gap-6 text-center relative z-[60]';
 
@@ -1682,6 +1742,9 @@
                     }, 300);
                     victoryTimeouts.push(clearTimer);
                 } else {
+                    userData.coins += 30;
+                    saveUserData();
+
                     emojiEl.innerText = '🎉';
                     titleEl.innerText = 'ステージクリア！';
                     titleEl.className = 'text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-cyan-400 to-indigo-400';
@@ -1719,15 +1782,6 @@
         function openStageSelect() {
             const list = document.getElementById('stage-list');
             list.innerHTML = '';
-
-            const specialBtn = document.createElement('button');
-            specialBtn.className = `col-span-3 p-3 rounded-xl font-black border transition bg-gradient-to-r from-pink-600 to-purple-600 border-pink-400 text-white hover:brightness-110 shadow-lg`;
-            specialBtn.innerText = `🔥 特別戦：やりらふぃー決戦！`;
-            specialBtn.onclick = () => {
-                initYarirafiGame();
-                closeStageSelect();
-            };
-            list.appendChild(specialBtn);
 
             for (let i = 1; i <= maxStages; i++) {
                 const btn = document.createElement('button');
