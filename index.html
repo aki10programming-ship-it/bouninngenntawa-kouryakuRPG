@@ -169,6 +169,13 @@
             </button>
         </div>
 
+        <!-- Slightly Large Clickable Star (Secret Boss: Starman Trigger) -->
+        <button id="starman-trigger-btn" onclick="openStarmanGame()" title="夜空に輝く不思議な星…" class="absolute top-14 left-[18%] sm:left-[24%] w-12 h-12 pointer-events-auto z-30 flex items-center justify-center cursor-pointer hover:scale-125 active:scale-95 transition group">
+            <svg class="w-10 h-10 drop-shadow-[0_0_14px_rgba(250,204,21,0.95)] group-hover:rotate-12 transition" viewBox="0 0 64 64">
+                <polygon points="32,4 39,22 58,23 43,35 48,54 32,43 16,54 21,35 6,23 25,22" fill="#fde047" stroke="#fef08a" stroke-width="2" stroke-linejoin="round"/>
+            </svg>
+        </button>
+
         <!-- Starry Sky Dots & Multiple Shooting Stars -->
         <div class="absolute top-10 left-12 w-1.5 h-1.5 bg-white rounded-full star-twinkle" style="animation-delay: 0.1s;"></div>
         <div class="absolute top-20 left-1/4 w-2 h-2 bg-yellow-200 rounded-full star-twinkle" style="animation-delay: 1.2s;"></div>
@@ -428,6 +435,85 @@
         </div>
     </div>
 
+    <!-- Starman Supertype-style Physics Boss Modal -->
+    <div id="starman-modal" class="fixed inset-0 bg-black/95 backdrop-blur-md z-50 flex items-center justify-center p-2 sm:p-4 hidden">
+        <div class="bg-slate-950 border-2 border-yellow-300 w-full max-w-3xl rounded-3xl p-4 sm:p-6 shadow-[0_0_80px_rgba(250,204,21,0.35)] flex flex-col items-center gap-3 relative overflow-hidden">
+            <div class="absolute inset-0 bg-gradient-to-br from-indigo-950/40 via-slate-950 to-amber-950/20 pointer-events-none"></div>
+
+            <!-- Header -->
+            <div class="flex flex-wrap justify-between items-center w-full z-10 bg-slate-900/90 p-3 rounded-2xl border border-yellow-400/40 gap-2">
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <span class="bg-gradient-to-r from-amber-500 to-yellow-400 text-slate-950 font-black px-3 py-1 rounded-xl text-xs sm:text-sm shadow-[0_0_15px_rgba(250,204,21,0.7)]">★ 隠しボス：スターマン</span>
+                    <span id="starman-stage-badge" class="text-cyan-300 font-black text-sm sm:text-base">STAGE 1 / 5</span>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="showStarmanHint()" class="text-amber-200 hover:text-white font-bold px-3 py-1.5 bg-amber-950/70 rounded-xl border border-amber-500/40 text-xs transition">💡 ヒント</button>
+                    <button onclick="closeStarmanGame()" class="text-slate-300 hover:text-white font-bold px-3 py-1.5 bg-slate-800 rounded-xl border border-slate-600 text-xs transition">✕ 閉じる</button>
+                </div>
+            </div>
+
+            <!-- Starman Character & Dialogue -->
+            <div class="w-full flex items-center gap-3 bg-slate-900/75 border border-cyan-500/30 rounded-2xl px-4 py-2 z-10">
+                <svg class="w-12 h-12 shrink-0 animate-float drop-shadow-[0_0_10px_rgba(250,204,21,0.8)]" viewBox="0 0 64 64">
+                    <path d="M16 28 L8 58 Q32 62 56 58 L48 28 Z" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.5"/>
+                    <polygon points="32,4 37,15 49,16 40,24 43,36 32,29 21,36 24,24 15,16 27,15" fill="#fde047" stroke="#eab308" stroke-width="1.5"/>
+                    <rect x="24" y="17" width="16" height="5" rx="2" fill="#09090b" stroke="#38bdf8" stroke-width="1.2"/>
+                    <circle cx="28" cy="19.5" r="1.2" fill="#38bdf8"/>
+                    <circle cx="36" cy="19.5" r="1.2" fill="#38bdf8"/>
+                    <line x1="32" y1="30" x2="32" y2="50" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+                <div class="flex-1 min-w-0">
+                    <div id="starman-stage-title" class="text-xs font-black text-yellow-300">第1関門：星の坂道</div>
+                    <p id="starman-dialogue" class="text-xs sm:text-sm text-slate-200 truncate">文字を落として物理の力で ★ をすべて集めてみせよ！</p>
+                </div>
+            </div>
+
+            <!-- Supertype Physics Canvas -->
+            <div class="w-full flex justify-center z-10">
+                <canvas id="starman-canvas" width="520" height="340" class="w-full max-w-[560px] aspect-[520/340] bg-slate-900 rounded-2xl border-2 border-cyan-400/50 shadow-inner cursor-crosshair touch-none"></canvas>
+            </div>
+
+            <!-- Controls -->
+            <div class="w-full max-w-[560px] flex flex-col gap-2 z-10">
+                <div class="flex gap-2">
+                    <input id="starman-word-input" type="text" maxlength="14" value="" autocomplete="off" placeholder="文字を入力 (例: ooo / star / o  i  o)" class="flex-1 bg-slate-900 border-2 border-yellow-400/60 focus:border-cyan-400 outline-none rounded-xl px-3 py-2 text-white font-black tracking-widest text-base sm:text-lg" />
+                    <button onclick="dropStarmanLetters()" class="bg-gradient-to-r from-yellow-400 to-amber-500 hover:brightness-110 active:scale-95 text-slate-950 font-black px-4 py-2 rounded-xl shadow-lg transition text-sm sm:text-base whitespace-nowrap">🌠 落とす</button>
+                    <button onclick="resetStarmanStage()" class="bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold px-3 py-2 rounded-xl border border-slate-600 transition text-sm whitespace-nowrap">🔄 戻す</button>
+                </div>
+                <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-300">
+                    <div class="flex flex-wrap gap-1">
+                        <button onclick="appendStarmanChar('o')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-cyan-300">o (転がる)</button>
+                        <button onclick="appendStarmanChar('i')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-pink-300">i (棒)</button>
+                        <button onclick="appendStarmanChar('L')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-amber-300">L (引っかかる)</button>
+                        <button onclick="appendStarmanChar('w')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-black text-emerald-300">w (広い)</button>
+                        <button onclick="appendStarmanChar(' ')" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 font-bold text-slate-200">␣ スペース</button>
+                    </div>
+                    <span class="text-slate-400">盤面の上をクリックで落下開始位置を変更 / Enterで落下</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Starman Victory Modal -->
+    <div id="starman-result-modal" class="fixed inset-0 bg-black/90 backdrop-blur-md z-[60] flex items-center justify-center p-4 hidden overflow-hidden">
+        <div id="starman-victory-sunburst" class="victory-sunburst hidden"></div>
+        <div id="starman-victory-effects-container" class="fixed inset-0 pointer-events-none z-[70] overflow-hidden"></div>
+        <div class="bg-slate-900/95 border-2 border-yellow-300 w-full max-w-md rounded-3xl p-8 shadow-[0_0_60px_rgba(250,204,21,0.6)] flex flex-col items-center gap-5 text-center relative z-[80]">
+            <div class="px-4 py-1 rounded-full bg-gradient-to-r from-yellow-300 via-amber-400 to-cyan-300 text-slate-950 font-black text-xs tracking-widest shadow-[0_0_20px_rgba(250,204,21,0.8)]">
+                STARMAN CONQUERED
+            </div>
+            <div class="text-6xl animate-bounce drop-shadow-[0_0_20px_rgba(250,204,21,0.8)]">🌟</div>
+            <div>
+                <h2 class="text-2xl sm:text-3xl font-black text-transparent bg-clip-text bg-gradient-to-r from-yellow-300 via-cyan-300 to-amber-400 animate-pulse">★ 全5ステージ制覇！ ★</h2>
+                <p id="starman-result-desc" class="text-slate-200 text-sm mt-2 leading-relaxed"></p>
+            </div>
+            <div class="flex gap-3 w-full">
+                <button onclick="openStarmanGame()" class="flex-1 bg-slate-800 hover:bg-slate-700 text-white font-bold py-3.5 px-4 rounded-2xl shadow-lg transition active:scale-95 border border-yellow-400/40">🔄 最初から</button>
+                <button onclick="closeStarmanGame()" class="flex-1 bg-gradient-to-r from-yellow-400 via-amber-500 to-cyan-500 hover:brightness-110 text-slate-950 font-black py-3.5 px-4 rounded-2xl shadow-lg transition active:scale-95">ホームに戻る</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Achievement Modal -->
     <div id="achievement-modal" class="fixed inset-0 bg-black/85 backdrop-blur-md z-50 flex items-center justify-center p-4 hidden">
         <div class="bg-slate-900 border border-amber-500/50 w-full max-w-md rounded-3xl p-6 shadow-2xl flex flex-col gap-4">
@@ -491,7 +577,8 @@
                 gachaMaster: false,
                 collector: false,
                 trueYarirafi: false,
-                awakenedYarirafi: false
+                awakenedYarirafi: false,
+                newStarman: false
             }
         };
 
@@ -512,7 +599,8 @@
             mage: { name: '魔法使い', color: '#a855f7', stroke: '#7e22ce', desc: '神秘的な魔導士' },
             god: { name: '神', color: '#ffffff', stroke: '#e2e8f0', desc: '全知全能の神' },
             yarirafi: { name: 'やりらふぃー', color: '#ec4899', stroke: '#db2777', desc: 'やりらふぃー戦に勝利した限定スキン' },
-            awakened_yarirafi: { name: '覚醒やりらふぃー', color: '#facc15', stroke: '#dc2626', desc: '覚醒やりらふぃー戦を制覇した伝説のスキン' }
+            awakened_yarirafi: { name: '覚醒やりらふぃー', color: '#facc15', stroke: '#dc2626', desc: '覚醒やりらふぃー戦を制覇した伝説のスキン' },
+            starman: { name: 'スターマン', color: '#fde047', stroke: '#0284c7', desc: '隠しボス・スターマン5ステージ制覇の限定スキン' }
         };
 
         const achievementsData = [
@@ -521,7 +609,8 @@
             { id: 'gachaMaster', title: 'ガチャ愛好家', desc: 'スキンガチャを3回まわす', reward: 80 },
             { id: 'collector', title: '神の祝福', desc: 'シークレットスキン「神」を入手する', reward: 300 },
             { id: 'trueYarirafi', title: '真のやりらふぃー', desc: 'やりらふぃー戦に勝利する', reward: 100, secret: true },
-            { id: 'awakenedYarirafi', title: '覚醒を制する者', desc: '覚醒やりらふぃー戦に勝利する', reward: 300, secret: true }
+            { id: 'awakenedYarirafi', title: '覚醒を制する者', desc: '覚醒やりらふぃー戦に勝利する', reward: 300, secret: true },
+            { id: 'newStarman', title: '新のスターマン', desc: '隠しボス・スターマンの5ステージをクリアする', reward: 300, secret: true }
         ];
 
         /* ==========================================================
@@ -1336,6 +1425,27 @@
 
         function renderStickFigure(type, subType, value) {
             if (type === 'player') {
+                if (userData.currentSkin === 'starman') {
+                    return `
+                        <div class="flex flex-col items-center justify-center relative animate-float">
+                            <div class="font-black text-xs sm:text-sm px-2.5 py-0.5 rounded-full shadow-md border mb-1 bg-gradient-to-r from-yellow-300 to-cyan-400 text-slate-950 border-yellow-200">
+                                ${value}
+                            </div>
+                            <svg class="w-12 h-14 sm:w-14 sm:h-16 drop-shadow-[0_0_12px_rgba(250,204,21,0.9)]" viewBox="0 0 60 70">
+                                <path d="M18 24 L10 56 Q30 60 50 56 L42 24 Z" fill="#1e3a8a" stroke="#38bdf8" stroke-width="1.5"/>
+                                <polygon points="30,3 34,11 43,12 36,18 38,26 30,21 22,26 24,18 17,12 26,11" fill="#fde047" stroke="#eab308" stroke-width="1.5"/>
+                                <rect x="23" y="12" width="14" height="4.5" rx="2" fill="#09090b" stroke="#38bdf8" stroke-width="1"/>
+                                <circle cx="27" cy="14.2" r="1" fill="#38bdf8"/>
+                                <circle cx="33" cy="14.2" r="1" fill="#38bdf8"/>
+                                <line x1="30" y1="22" x2="30" y2="44" stroke="#fde047" stroke-width="3.5" stroke-linecap="round"/>
+                                <line x1="30" y1="28" x2="15" y2="34" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="30" y1="28" x2="45" y2="34" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="30" y1="44" x2="20" y2="60" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                                <line x1="30" y1="44" x2="40" y2="60" stroke="#fde047" stroke-width="3" stroke-linecap="round"/>
+                            </svg>
+                        </div>
+                    `;
+                }
                 if (userData.currentSkin === 'awakened_yarirafi') {
                     return `
                         <div class="flex flex-col items-center justify-center relative animate-float">
@@ -1932,8 +2042,629 @@
             document.getElementById('stage-modal').classList.add('hidden');
         }
 
+        /* ==========================================================
+           Starman Supertype-style Physics Letter Puzzle (5 Stages)
+           ========================================================== */
+        let starmanOpen = false;
+        let starmanStageIdx = 0;
+        let starmanRaf = null;
+        let starmanDropped = false;
+        let starmanStageCleared = false;
+        let starmanBodies = [];
+        let starmanStars = [];
+        let starmanWalls = [];
+        let starmanParticles = [];
+        let starmanDropStartX = 80;
+
+        const starmanStages = [
+            {
+                title: '第1関門：星の坂道',
+                dialogue: 'フハハ！文字を落として物理の力で ★ をすべて集めてみせよ！',
+                hint: '「ooo」と入力して落とすと、坂道を転がって2つの星を回収できるぞ！',
+                dropX: 80,
+                walls: [
+                    { x1: 50, y1: 125, x2: 300, y2: 210, r: 6 },
+                    { x1: 270, y1: 265, x2: 470, y2: 275, r: 6 }
+                ],
+                stars: [
+                    { x: 240, y: 175, r: 13 },
+                    { x: 385, y: 248, r: 13 }
+                ]
+            },
+            {
+                title: '第2関門：二股の流星',
+                dialogue: '左右と中央に分かれた3つの星… 文字の配置を工夫せよ！',
+                hint: 'スペースで間を空けて「o  i  o」を落とすと、左・中央・右の星をすべて狙えるぞ！',
+                dropX: 170,
+                walls: [
+                    { x1: 235, y1: 135, x2: 75, y2: 225, r: 6 },
+                    { x1: 285, y1: 135, x2: 445, y2: 225, r: 6 },
+                    { x1: 150, y1: 300, x2: 370, y2: 300, r: 6 }
+                ],
+                stars: [
+                    { x: 100, y: 195, r: 13 },
+                    { x: 420, y: 195, r: 13 },
+                    { x: 260, y: 280, r: 13 }
+                ]
+            },
+            {
+                title: '第3関門：宇宙の跳躍',
+                dialogue: 'ピンクの反発パッドを使って、向こう岸の星まで跳ねさせよ！',
+                hint: '左端から「ooo    o」を落とすと、中央パッドで跳ねて右の星まで届くぞ！',
+                dropX: 75,
+                walls: [
+                    { x1: 45, y1: 130, x2: 210, y2: 200, r: 6 },
+                    { x1: 228, y1: 245, x2: 292, y2: 235, r: 7, bouncy: true },
+                    { x1: 320, y1: 220, x2: 475, y2: 235, r: 6 }
+                ],
+                stars: [
+                    { x: 180, y: 170, r: 13 },
+                    { x: 260, y: 215, r: 13 },
+                    { x: 420, y: 200, r: 13 }
+                ]
+            },
+            {
+                title: '第4関門：スターマンの屋根',
+                dialogue: '真上から落とせない屋根の下の星… どう攻略する！？',
+                hint: '「ooo     o」を左の方から落とすと、左の3文字が屋根の下へ転がり込むぞ！',
+                dropX: 80,
+                walls: [
+                    { x1: 290, y1: 145, x2: 470, y2: 165, r: 7 },
+                    { x1: 50, y1: 140, x2: 275, y2: 250, r: 6 },
+                    { x1: 260, y1: 265, x2: 465, y2: 280, r: 6 }
+                ],
+                stars: [
+                    { x: 195, y: 195, r: 13 },
+                    { x: 380, y: 132, r: 13 },
+                    { x: 415, y: 255, r: 13 }
+                ]
+            },
+            {
+                title: '最終関門：スターマンコア',
+                dialogue: 'いよいよ最終ステージだ！全宇宙の星を繋ぎ、私を倒してみせよ！',
+                hint: '「oo   ooo   oo」のように左右と中央に広く文字を落とすと全て回収しやすいぞ！',
+                dropX: 70,
+                walls: [
+                    { x1: 45, y1: 110, x2: 215, y2: 170, r: 6 },
+                    { x1: 475, y1: 110, x2: 305, y2: 170, r: 6 },
+                    { x1: 225, y1: 215, x2: 295, y2: 215, r: 8, bouncy: true },
+                    { x1: 100, y1: 285, x2: 250, y2: 305, r: 6 },
+                    { x1: 420, y1: 285, x2: 270, y2: 305, r: 6 }
+                ],
+                stars: [
+                    { x: 175, y: 140, r: 13 },
+                    { x: 345, y: 140, r: 13 },
+                    { x: 260, y: 188, r: 13 },
+                    { x: 260, y: 282, r: 13 }
+                ]
+            }
+        ];
+
+        function getLetterShapeCircles(ch) {
+            const c = ch.toLowerCase();
+            if (c === 'o' || c === '0' || c === 'q') return [{ lx: 0, ly: 0, r: 13 }];
+            if (c === 'i' || c === 'l' || c === '1' || c === '|') return [{ lx: 0, ly: -12, r: 5 }, { lx: 0, ly: -4, r: 5 }, { lx: 0, ly: 4, r: 5 }, { lx: 0, ly: 12, r: 5 }];
+            if (c === '-' || c === '_') return [{ lx: -12, ly: 0, r: 5 }, { lx: -4, ly: 0, r: 5 }, { lx: 4, ly: 0, r: 5 }, { lx: 12, ly: 0, r: 5 }];
+            if (c === 'w' || c === 'm') return [{ lx: -12, ly: -6, r: 6 }, { lx: -6, ly: 8, r: 6 }, { lx: 0, ly: -2, r: 6 }, { lx: 6, ly: 8, r: 6 }, { lx: 12, ly: -6, r: 6 }];
+            if (c === 'v' || c === 'u') return [{ lx: -9, ly: -8, r: 6 }, { lx: -4, ly: 5, r: 6 }, { lx: 0, ly: 10, r: 6 }, { lx: 4, ly: 5, r: 6 }, { lx: 9, ly: -8, r: 6 }];
+            if (c === 't') return [{ lx: -10, ly: -10, r: 5 }, { lx: 0, ly: -10, r: 5 }, { lx: 10, ly: -10, r: 5 }, { lx: 0, ly: 0, r: 5 }, { lx: 0, ly: 10, r: 5 }];
+            if (c === 's' || c === 'z') return [{ lx: 7, ly: -10, r: 6 }, { lx: 0, ly: -5, r: 6 }, { lx: 0, ly: 3, r: 6 }, { lx: -7, ly: 10, r: 6 }];
+            if (c === 'c') return [{ lx: 6, ly: -10, r: 5 }, { lx: -4, ly: -7, r: 6 }, { lx: -7, ly: 0, r: 6 }, { lx: -4, ly: 7, r: 6 }, { lx: 6, ly: 10, r: 5 }];
+            if (ch === 'L') return [{ lx: -6, ly: -12, r: 5 }, { lx: -6, ly: -2, r: 5 }, { lx: -6, ly: 8, r: 5 }, { lx: 3, ly: 10, r: 5 }, { lx: 10, ly: 10, r: 5 }];
+            if (ch === 'J' || c === 'j') return [{ lx: 5, ly: -12, r: 5 }, { lx: 5, ly: -2, r: 5 }, { lx: 5, ly: 8, r: 5 }, { lx: -3, ly: 10, r: 5 }, { lx: -9, ly: 7, r: 5 }];
+            if (c === 'a' || c === 'e' || c === 'g') return [{ lx: 0, ly: -2, r: 11 }, { lx: 7, ly: 8, r: 6 }];
+            if (c === 'b' || c === 'd' || c === 'p') return [{ lx: -6, ly: -10, r: 5 }, { lx: -6, ly: 2, r: 5 }, { lx: 3, ly: 3, r: 9 }];
+            if (c === 'r' || c === 'f') return [{ lx: -5, ly: -10, r: 5 }, { lx: -5, ly: 0, r: 5 }, { lx: -5, ly: 10, r: 5 }, { lx: 5, ly: -9, r: 5 }];
+            return [{ lx: -6, ly: -6, r: 7 }, { lx: 6, ly: -6, r: 7 }, { lx: 0, ly: 7, r: 8 }];
+        }
+
+        function createLetterBody(char, x, y) {
+            const circles = getLetterShapeCircles(char);
+            const isRound = ['o', '0', 'q'].includes(char.toLowerCase());
+            let totalMass = 0;
+            let inertia = 0;
+            circles.forEach(ci => {
+                const m = (ci.r * ci.r) * 0.04;
+                totalMass += m;
+                inertia += m * (0.5 * ci.r * ci.r + ci.lx * ci.lx + ci.ly * ci.ly);
+            });
+            const palette = ['#38bdf8', '#f472b6', '#fde047', '#34d399', '#a78bfa'];
+            return {
+                char,
+                x,
+                y,
+                vx: 0,
+                vy: 0,
+                angle: 0,
+                omega: 0,
+                circles,
+                invMass: 1 / Math.max(totalMass, 0.5),
+                invInertia: 1 / Math.max(inertia, 50),
+                friction: isRound ? 0.14 : 0.42,
+                restitution: isRound ? 0.35 : 0.28,
+                color: palette[char.charCodeAt(0) % palette.length]
+            };
+        }
+
+        function openStarmanGame() {
+            initAudioContext();
+            clearVictoryEffects();
+            document.getElementById('starman-result-modal').classList.add('hidden');
+            document.getElementById('starman-modal').classList.remove('hidden');
+            starmanOpen = true;
+            starmanStageIdx = 0;
+            loadStarmanStage(0);
+            if (!starmanRaf) starmanLoop();
+        }
+
+        function closeStarmanGame() {
+            starmanOpen = false;
+            clearVictoryEffects();
+            if (starmanRaf) {
+                cancelAnimationFrame(starmanRaf);
+                starmanRaf = null;
+            }
+            const sEffects = document.getElementById('starman-victory-effects-container');
+            if (sEffects) sEffects.innerHTML = '';
+            const sSun = document.getElementById('starman-victory-sunburst');
+            if (sSun) sSun.classList.add('hidden');
+            document.getElementById('starman-modal').classList.add('hidden');
+            document.getElementById('starman-result-modal').classList.add('hidden');
+        }
+
+        function loadStarmanStage(idx) {
+            starmanStageIdx = idx;
+            const stage = starmanStages[idx];
+            starmanDropped = false;
+            starmanStageCleared = false;
+            starmanBodies = [];
+            starmanParticles = [];
+            starmanDropStartX = stage.dropX;
+            starmanWalls = stage.walls.map(w => ({ ...w }));
+            starmanStars = stage.stars.map(s => ({ ...s, collected: false }));
+
+            document.getElementById('starman-stage-badge').innerText = `STAGE ${idx + 1} / ${starmanStages.length}`;
+            document.getElementById('starman-stage-title').innerText = stage.title;
+            document.getElementById('starman-dialogue').innerText = stage.dialogue;
+            const input = document.getElementById('starman-word-input');
+            input.value = '';
+            input.focus();
+        }
+
+        function resetStarmanStage() {
+            clearVictoryEffects();
+            starmanDropped = false;
+            starmanStageCleared = false;
+            starmanBodies = [];
+            starmanParticles = [];
+            starmanStars.forEach(s => s.collected = false);
+        }
+
+        function showStarmanHint() {
+            const stage = starmanStages[starmanStageIdx];
+            if (stage) {
+                document.getElementById('starman-dialogue').innerText = `💡 ヒント: ${stage.hint}`;
+            }
+        }
+
+        function appendStarmanChar(ch) {
+            const input = document.getElementById('starman-word-input');
+            if (input.value.length < 14) {
+                input.value += ch;
+            }
+            if (starmanDropped) resetStarmanStage();
+            input.focus();
+        }
+
+        function dropStarmanLetters() {
+            if (!starmanOpen || starmanStageCleared) return;
+            const raw = document.getElementById('starman-word-input').value || '';
+            if (!raw.trim()) return;
+            resetStarmanStage();
+
+            const step = 30;
+            for (let i = 0; i < raw.length; i++) {
+                const ch = raw[i];
+                if (ch === ' ') continue;
+                const x = Math.min(490, Math.max(30, starmanDropStartX + i * step));
+                starmanBodies.push(createLetterBody(ch, x, 34));
+            }
+            starmanDropped = true;
+            playCyberSynth(523.25, 'sine', 0.14, 0.12, 2400);
+        }
+
+        function resolveCircleVsWall(body, circle, wall) {
+            const cos = Math.cos(body.angle);
+            const sin = Math.sin(body.angle);
+            const wx = body.x + cos * circle.lx - sin * circle.ly;
+            const wy = body.y + sin * circle.lx + cos * circle.ly;
+
+            const dx = wall.x2 - wall.x1;
+            const dy = wall.y2 - wall.y1;
+            const lenSq = dx * dx + dy * dy;
+            let t = lenSq > 0 ? ((wx - wall.x1) * dx + (wy - wall.y1) * dy) / lenSq : 0;
+            t = Math.max(0, Math.min(1, t));
+
+            const cx = wall.x1 + t * dx;
+            const cy = wall.y1 + t * dy;
+            let nx = wx - cx;
+            let ny = wy - cy;
+            const dist = Math.hypot(nx, ny);
+            const minDist = circle.r + wall.r;
+
+            if (dist >= minDist) return;
+            if (dist > 1e-5) {
+                nx /= dist;
+                ny /= dist;
+            } else {
+                nx = 0;
+                ny = -1;
+            }
+
+            const penetration = minDist - dist;
+            body.x += nx * penetration;
+            body.y += ny * penetration;
+
+            const rx = wx - body.x;
+            const ry = wy - body.y;
+            const vpx = body.vx - body.omega * ry;
+            const vpy = body.vy + body.omega * rx;
+            const vn = vpx * nx + vpy * ny;
+            if (vn >= 0) return;
+
+            const restitution = wall.bouncy ? 0.92 : body.restitution;
+            const rn = rx * ny - ry * nx;
+            const denom = body.invMass + rn * rn * body.invInertia;
+            const jn = -(1 + restitution) * vn / denom;
+
+            body.vx += jn * nx * body.invMass;
+            body.vy += jn * ny * body.invMass;
+            body.omega += rn * jn * body.invInertia;
+
+            // Tangential friction
+            const tx = -ny;
+            const ty = nx;
+            const vt = vpx * tx + vpy * ty;
+            const rt = rx * ty - ry * tx;
+            const denomT = body.invMass + rt * rt * body.invInertia;
+            let jt = -vt / denomT;
+            const maxJt = jn * body.friction;
+            jt = Math.max(-maxJt, Math.min(maxJt, jt));
+
+            body.vx += jt * tx * body.invMass;
+            body.vy += jt * ty * body.invMass;
+            body.omega += rt * jt * body.invInertia;
+        }
+
+        function resolveCircleVsCircle(b1, c1, b2, c2) {
+            const cos1 = Math.cos(b1.angle), sin1 = Math.sin(b1.angle);
+            const cos2 = Math.cos(b2.angle), sin2 = Math.sin(b2.angle);
+            const x1 = b1.x + cos1 * c1.lx - sin1 * c1.ly;
+            const y1 = b1.y + sin1 * c1.lx + cos1 * c1.ly;
+            const x2 = b2.x + cos2 * c2.lx - sin2 * c2.ly;
+            const y2 = b2.y + sin2 * c2.lx + cos2 * c2.ly;
+
+            let nx = x2 - x1;
+            let ny = y2 - y1;
+            const dist = Math.hypot(nx, ny);
+            const minDist = c1.r + c2.r;
+            if (dist >= minDist) return;
+
+            if (dist > 1e-5) {
+                nx /= dist;
+                ny /= dist;
+            } else {
+                nx = 1;
+                ny = 0;
+            }
+
+            const totalInvMass = b1.invMass + b2.invMass;
+            if (totalInvMass <= 0) return;
+            const pen = (minDist - dist) * 0.8;
+            b1.x -= nx * pen * (b1.invMass / totalInvMass);
+            b1.y -= ny * pen * (b1.invMass / totalInvMass);
+            b2.x += nx * pen * (b2.invMass / totalInvMass);
+            b2.y += ny * pen * (b2.invMass / totalInvMass);
+
+            const r1x = x1 - b1.x, r1y = y1 - b1.y;
+            const r2x = x2 - b2.x, r2y = y2 - b2.y;
+            const v1x = b1.vx - b1.omega * r1y, v1y = b1.vy + b1.omega * r1x;
+            const v2x = b2.vx - b2.omega * r2y, v2y = b2.vy + b2.omega * r2x;
+
+            const rvx = v2x - v1x, rvy = v2y - v1y;
+            const vn = rvx * nx + rvy * ny;
+            if (vn > 0) return;
+
+            const e = Math.min(b1.restitution, b2.restitution);
+            const r1n = r1x * ny - r1y * nx;
+            const r2n = r2x * ny - r2y * nx;
+            const denom = totalInvMass + r1n * r1n * b1.invInertia + r2n * r2n * b2.invInertia;
+            const j = -(1 + e) * vn / denom;
+
+            b1.vx -= j * nx * b1.invMass;
+            b1.vy -= j * ny * b1.invMass;
+            b1.omega -= r1n * j * b1.invInertia;
+            b2.vx += j * nx * b2.invMass;
+            b2.vy += j * ny * b2.invMass;
+            b2.omega += r2n * j * b2.invInertia;
+        }
+
+        function stepStarmanPhysics() {
+            const substeps = 6;
+            const subDt = (1 / 60) / substeps;
+            const gravity = 520;
+
+            for (let s = 0; s < substeps; s++) {
+                starmanBodies.forEach(b => {
+                    b.vy += gravity * subDt;
+                    b.x += b.vx * subDt;
+                    b.y += b.vy * subDt;
+                    b.angle += b.omega * subDt;
+                    b.vx *= 0.999;
+                    b.omega *= 0.997;
+
+                    // Side bounds
+                    if (b.x < 18) { b.x = 18; b.vx = Math.abs(b.vx) * 0.5; }
+                    if (b.x > 502) { b.x = 502; b.vx = -Math.abs(b.vx) * 0.5; }
+                });
+
+                for (let i = 0; i < starmanBodies.length; i++) {
+                    const b1 = starmanBodies[i];
+                    for (let j = i + 1; j < starmanBodies.length; j++) {
+                        const b2 = starmanBodies[j];
+                        if (Math.hypot(b1.x - b2.x, b1.y - b2.y) > 55) continue;
+                        b1.circles.forEach(c1 => {
+                            b2.circles.forEach(c2 => resolveCircleVsCircle(b1, c1, b2, c2));
+                        });
+                    }
+                    b1.circles.forEach(c => {
+                        starmanWalls.forEach(w => resolveCircleVsWall(b1, c, w));
+                    });
+                }
+            }
+
+            // Star collection check
+            starmanBodies.forEach(b => {
+                const cos = Math.cos(b.angle);
+                const sin = Math.sin(b.angle);
+                b.circles.forEach(c => {
+                    const wx = b.x + cos * c.lx - sin * c.ly;
+                    const wy = b.y + sin * c.lx + cos * c.ly;
+                    starmanStars.forEach(st => {
+                        if (!st.collected && Math.hypot(wx - st.x, wy - st.y) < c.r + st.r) {
+                            st.collected = true;
+                            playCyberSynth(987.77, 'triangle', 0.2, 0.16, 4000);
+                            for (let p = 0; p < 10; p++) {
+                                const ang = (Math.PI * 2 * p) / 10;
+                                starmanParticles.push({
+                                    x: st.x, y: st.y,
+                                    vx: Math.cos(ang) * (1.5 + Math.random() * 2.5),
+                                    vy: Math.sin(ang) * (1.5 + Math.random() * 2.5),
+                                    life: 24
+                                });
+                            }
+                        }
+                    });
+                });
+            });
+
+            for (let i = starmanParticles.length - 1; i >= 0; i--) {
+                const pt = starmanParticles[i];
+                pt.x += pt.vx;
+                pt.y += pt.vy;
+                pt.life--;
+                if (pt.life <= 0) starmanParticles.splice(i, 1);
+            }
+
+            if (!starmanStageCleared && starmanStars.length > 0 && starmanStars.every(st => st.collected)) {
+                starmanStageCleared = true;
+                playCyberSynth(1046.50, 'triangle', 0.35, 0.18, 4500);
+                const tid = setTimeout(() => {
+                    if (!starmanOpen) return;
+                    if (starmanStageIdx + 1 < starmanStages.length) {
+                        loadStarmanStage(starmanStageIdx + 1);
+                    } else {
+                        completeStarmanBoss();
+                    }
+                }, 650);
+                victoryTimeouts.push(tid);
+            }
+        }
+
+        function completeStarmanBoss() {
+            const newlyUnlockedAch = !userData.achievements.newStarman;
+            const newlyUnlockedSkin = !userData.unlockedSkins.includes('starman');
+
+            userData.achievements.newStarman = true;
+            if (newlyUnlockedSkin) {
+                userData.unlockedSkins.push('starman');
+            }
+            userData.coins += 300;
+            saveUserData();
+
+            const unlockLines = [];
+            if (newlyUnlockedAch) {
+                unlockLines.push(`<span class="text-yellow-300 font-bold text-sm block mt-1">🏆 隠し実績「新のスターマン」解放！</span>`);
+            }
+            if (newlyUnlockedSkin) {
+                unlockLines.push(`<span class="text-cyan-300 font-bold text-sm block mt-0.5">👕 スキン「スターマン」獲得！</span>`);
+            }
+
+            document.getElementById('starman-result-desc').innerHTML =
+                `隠しボス・スターマンの全5関門を突破した！${unlockLines.join('')}<span class="text-amber-300 font-bold text-base mt-2 inline-block animate-bounce">🪙 +300コイン獲得！</span>`;
+
+            document.getElementById('starman-victory-sunburst').classList.remove('hidden');
+            document.getElementById('starman-result-modal').classList.remove('hidden');
+            triggerVictoryEffects('starman-victory-effects-container');
+            playVictoryFanfare();
+        }
+
+        function drawStarIcon(ctx, x, y, outerR, innerR, color) {
+            ctx.save();
+            ctx.beginPath();
+            for (let i = 0; i < 10; i++) {
+                const rad = (Math.PI / 5) * i - Math.PI / 2;
+                const r = i % 2 === 0 ? outerR : innerR;
+                const px = x + Math.cos(rad) * r;
+                const py = y + Math.sin(rad) * r;
+                if (i === 0) ctx.moveTo(px, py);
+                else ctx.lineTo(px, py);
+            }
+            ctx.closePath();
+            ctx.fillStyle = color;
+            ctx.shadowColor = color;
+            ctx.shadowBlur = 12;
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function renderStarmanCanvas() {
+            const canvas = document.getElementById('starman-canvas');
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            // Subtle cosmic grid
+            ctx.strokeStyle = 'rgba(56, 189, 248, 0.08)';
+            ctx.lineWidth = 1;
+            for (let gx = 40; gx < canvas.width; gx += 40) {
+                ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, canvas.height); ctx.stroke();
+            }
+            for (let gy = 40; gy < canvas.height; gy += 40) {
+                ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(canvas.width, gy); ctx.stroke();
+            }
+
+            // Drop zone preview before dropping
+            if (!starmanDropped) {
+                const raw = document.getElementById('starman-word-input').value || '';
+                const step = 30;
+                ctx.save();
+                ctx.fillStyle = 'rgba(250, 204, 21, 0.07)';
+                ctx.fillRect(0, 0, canvas.width, 54);
+                ctx.strokeStyle = 'rgba(250, 204, 21, 0.25)';
+                ctx.setLineDash([5, 5]);
+                ctx.beginPath();
+                ctx.moveTo(0, 54);
+                ctx.lineTo(canvas.width, 54);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                for (let i = 0; i < raw.length; i++) {
+                    const ch = raw[i];
+                    const px = Math.min(490, Math.max(30, starmanDropStartX + i * step));
+                    if (ch === ' ') {
+                        ctx.fillStyle = 'rgba(148, 163, 184, 0.3)';
+                        ctx.fillRect(px - 4, 30, 8, 4);
+                        continue;
+                    }
+                    ctx.font = '900 32px "M PLUS Rounded 1p", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillStyle = 'rgba(253, 224, 71, 0.78)';
+                    ctx.fillText(ch, px, 32);
+                }
+                ctx.restore();
+            }
+
+            // Walls & ramps
+            starmanWalls.forEach(w => {
+                ctx.save();
+                ctx.lineCap = 'round';
+                ctx.lineWidth = w.r * 2;
+                ctx.strokeStyle = w.bouncy ? '#ec4899' : '#334155';
+                ctx.shadowColor = w.bouncy ? '#f472b6' : '#38bdf8';
+                ctx.shadowBlur = w.bouncy ? 14 : 6;
+                ctx.beginPath();
+                ctx.moveTo(w.x1, w.y1);
+                ctx.lineTo(w.x2, w.y2);
+                ctx.stroke();
+
+                ctx.lineWidth = Math.max(2, w.r * 0.6);
+                ctx.strokeStyle = w.bouncy ? '#fbcfe8' : '#38bdf8';
+                ctx.shadowBlur = 0;
+                ctx.beginPath();
+                ctx.moveTo(w.x1, w.y1);
+                ctx.lineTo(w.x2, w.y2);
+                ctx.stroke();
+                ctx.restore();
+            });
+
+            // Target stars
+            const pulse = 1 + Math.sin(performance.now() * 0.006) * 0.1;
+            starmanStars.forEach(st => {
+                if (!st.collected) {
+                    drawStarIcon(ctx, st.x, st.y, st.r * pulse, st.r * 0.48 * pulse, '#fde047');
+                }
+            });
+
+            // Particles
+            starmanParticles.forEach(pt => {
+                ctx.fillStyle = `rgba(253, 224, 71, ${pt.life / 24})`;
+                ctx.beginPath();
+                ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Falling letter rigid bodies
+            starmanBodies.forEach(b => {
+                ctx.save();
+                ctx.translate(b.x, b.y);
+                ctx.rotate(b.angle);
+                ctx.font = '900 36px "M PLUS Rounded 1p", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.shadowColor = b.color;
+                ctx.shadowBlur = 10;
+                ctx.fillStyle = b.color;
+                ctx.fillText(b.char, 0, 1);
+                ctx.restore();
+            });
+
+            if (starmanStageCleared) {
+                ctx.save();
+                ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+                ctx.fillRect(0, 130, canvas.width, 80);
+                ctx.font = '900 32px "M PLUS Rounded 1p", sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#fde047';
+                ctx.fillText('★ STAGE CLEAR! ★', canvas.width / 2, 170);
+                ctx.restore();
+            }
+        }
+
+        function starmanLoop() {
+            if (!starmanOpen) return;
+            if (starmanDropped) {
+                stepStarmanPhysics();
+            }
+            renderStarmanCanvas();
+            starmanRaf = requestAnimationFrame(starmanLoop);
+        }
+
         window.onload = () => {
             loadUserData();
+            const wordInput = document.getElementById('starman-word-input');
+            if (wordInput) {
+                wordInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        dropStarmanLetters();
+                    }
+                });
+                wordInput.addEventListener('input', () => {
+                    if (starmanDropped) resetStarmanStage();
+                });
+            }
+            const starCanvas = document.getElementById('starman-canvas');
+            if (starCanvas) {
+                starCanvas.addEventListener('pointerdown', (e) => {
+                    if (starmanDropped) return;
+                    const rect = starCanvas.getBoundingClientRect();
+                    const scaleX = starCanvas.width / rect.width;
+                    starmanDropStartX = Math.max(25, Math.min(460, (e.clientX - rect.left) * scaleX));
+                });
+            }
         };
     </script>
 </body>
