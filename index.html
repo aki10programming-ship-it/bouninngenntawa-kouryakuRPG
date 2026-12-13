@@ -571,11 +571,24 @@
             coins: 100,
             currentSkin: 'normal',
             unlockedSkins: ['normal'],
+            stats: {
+                enemiesDefeated: 0,
+                gachaCount: 0
+            },
             achievements: {
                 firstWin: false,
+                enemySlayer10: false,
+                enemySlayer30: false,
+                power500: false,
+                power5000: false,
                 stage5: false,
+                stage10: false,
+                stage20: false,
                 gachaMaster: false,
+                skinCollector4: false,
                 collector: false,
+                richHero: false,
+                beetleFinder: false,
                 trueYarirafi: false,
                 awakenedYarirafi: false,
                 newStarman: false
@@ -598,16 +611,25 @@
             hero: { name: '勇者', color: '#facc15', stroke: '#ca8a04', desc: '伝説の輝く勇者' },
             mage: { name: '魔法使い', color: '#a855f7', stroke: '#7e22ce', desc: '神秘的な魔導士' },
             god: { name: '神', color: '#ffffff', stroke: '#e2e8f0', desc: '全知全能の神' },
-            yarirafi: { name: 'やりらふぃー', color: '#ec4899', stroke: '#db2777', desc: 'やりらふぃー戦に勝利した限定スキン' },
-            awakened_yarirafi: { name: '覚醒やりらふぃー', color: '#facc15', stroke: '#dc2626', desc: '覚醒やりらふぃー戦を制覇した伝説のスキン' },
-            starman: { name: 'スターマン', color: '#fde047', stroke: '#0284c7', desc: '隠しボス・スターマン5ステージ制覇の限定スキン' }
+            yarirafi: { name: 'やりらふぃー', color: '#ec4899', stroke: '#db2777', desc: 'やりらふぃー戦に勝利した限定スキン', secret: true, requiredAchievement: 'trueYarirafi' },
+            awakened_yarirafi: { name: '覚醒やりらふぃー', color: '#facc15', stroke: '#dc2626', desc: '覚醒やりらふぃー戦を制覇した伝説のスキン', secret: true, requiredAchievement: 'awakenedYarirafi' },
+            starman: { name: 'スターマン', color: '#fde047', stroke: '#0284c7', desc: '隠しボス・スターマン5ステージ制覇の限定スキン', secret: true, requiredAchievement: 'newStarman' }
         };
 
         const achievementsData = [
             { id: 'firstWin', title: '初陣の勝利', desc: 'はじめての敵を倒す', reward: 50 },
+            { id: 'enemySlayer10', title: '百戦錬磨の入り口', desc: '敵を合計10体倒す', reward: 80 },
+            { id: 'enemySlayer30', title: 'モンスターハンター', desc: '敵を合計30体倒す', reward: 150 },
+            { id: 'power500', title: '圧倒的パワー', desc: '自分の数字を500以上にする', reward: 100 },
+            { id: 'power5000', title: '限界突破', desc: '自分の数字を5,000以上にする', reward: 200 },
             { id: 'stage5', title: '塔の征服者', desc: 'ステージ5をクリアする', reward: 100 },
+            { id: 'stage10', title: '中腹の覇者', desc: 'ステージ10をクリアする', reward: 200 },
+            { id: 'stage20', title: '天空の支配者', desc: 'ステージ20をクリアする', reward: 500 },
             { id: 'gachaMaster', title: 'ガチャ愛好家', desc: 'スキンガチャを3回まわす', reward: 80 },
+            { id: 'skinCollector4', title: 'おしゃれヒーロー', desc: 'スキンを4種類以上集める', reward: 120 },
             { id: 'collector', title: '神の祝福', desc: 'シークレットスキン「神」を入手する', reward: 300 },
+            { id: 'richHero', title: '大富豪', desc: '所持コインを1,000枚以上にする', reward: 150 },
+            { id: 'beetleFinder', title: '森の秘密', desc: 'ホーム画面のカブトムシを見つける', reward: 100, secret: true },
             { id: 'trueYarirafi', title: '真のやりらふぃー', desc: 'やりらふぃー戦に勝利する', reward: 100, secret: true },
             { id: 'awakenedYarirafi', title: '覚醒を制する者', desc: '覚醒やりらふぃー戦に勝利する', reward: 300, secret: true },
             { id: 'newStarman', title: '新のスターマン', desc: '隠しボス・スターマンの5ステージをクリアする', reward: 300, secret: true }
@@ -947,13 +969,14 @@
         function grantYarirafiVictoryRewards(mode = 'normal') {
             const cfg = rhythmModeConfig[mode] || rhythmModeConfig.normal;
             const newlyUnlockedAchievement = !userData.achievements[cfg.achievementId];
-            const newlyUnlockedSkin = !userData.unlockedSkins.includes(cfg.skinId);
-
             userData.achievements[cfg.achievementId] = true;
-            if (newlyUnlockedSkin) {
+
+            const newlyUnlockedSkin = !userData.unlockedSkins.includes(cfg.skinId);
+            if (newlyUnlockedSkin && userData.achievements[cfg.achievementId]) {
                 userData.unlockedSkins.push(cfg.skinId);
             }
             userData.coins += cfg.clearCoins;
+            checkMilestoneAchievements();
             saveUserData();
 
             return { newlyUnlockedAchievement, newlyUnlockedSkin, cfg };
@@ -1139,6 +1162,38 @@
             } catch(e) {}
         }
 
+        function isSkinUnlocked(key) {
+            const skin = skinsData[key];
+            if (!skin) return false;
+            if (!userData.unlockedSkins.includes(key)) return false;
+            if (skin.requiredAchievement && !userData.achievements[skin.requiredAchievement]) return false;
+            return true;
+        }
+
+        function unlockAchievement(id, grantCoins = true) {
+            if (userData.achievements[id]) return false;
+            const ach = achievementsData.find(a => a.id === id);
+            if (!ach) return false;
+            userData.achievements[id] = true;
+            if (grantCoins && ach.reward) {
+                userData.coins += ach.reward;
+            }
+            saveUserData();
+            return true;
+        }
+
+        function checkMilestoneAchievements() {
+            const newly = [];
+            if (userData.stats.enemiesDefeated >= 1 && unlockAchievement('firstWin')) newly.push('初陣の勝利');
+            if (userData.stats.enemiesDefeated >= 10 && unlockAchievement('enemySlayer10')) newly.push('百戦錬磨の入り口');
+            if (userData.stats.enemiesDefeated >= 30 && unlockAchievement('enemySlayer30')) newly.push('モンスターハンター');
+            if (player.value >= 500 && unlockAchievement('power500')) newly.push('圧倒的パワー');
+            if (player.value >= 5000 && unlockAchievement('power5000')) newly.push('限界突破');
+            if (userData.unlockedSkins.filter(isSkinUnlocked).length >= 4 && unlockAchievement('skinCollector4')) newly.push('おしゃれヒーロー');
+            if (userData.coins >= 1000 && unlockAchievement('richHero')) newly.push('大富豪');
+            return newly;
+        }
+
         function loadUserData() {
             const saved = localStorage.getItem('tower_hero_user');
             if (saved) {
@@ -1148,12 +1203,27 @@
                         ...userData,
                         ...parsed,
                         unlockedSkins: Array.isArray(parsed.unlockedSkins) ? parsed.unlockedSkins : ['normal'],
+                        stats: {
+                            ...userData.stats,
+                            ...(parsed.stats || {})
+                        },
                         achievements: {
                             ...userData.achievements,
                             ...(parsed.achievements || {})
                         }
                     };
                 } catch(e){}
+            }
+            // Enforce that achievement-locked skins cannot be held/equipped unless cleared
+            userData.unlockedSkins = userData.unlockedSkins.filter(key => {
+                const skin = skinsData[key];
+                return skin && (!skin.requiredAchievement || userData.achievements[skin.requiredAchievement]);
+            });
+            if (!userData.unlockedSkins.includes('normal')) {
+                userData.unlockedSkins.unshift('normal');
+            }
+            if (!isSkinUnlocked(userData.currentSkin)) {
+                userData.currentSkin = 'normal';
             }
             updateHomeUI();
         }
@@ -1169,7 +1239,7 @@
             const gameCoinsEl = document.getElementById('game-coins');
             if (gameCoinsEl) gameCoinsEl.innerText = userData.coins;
             let currentName = 'ノーマルヒーロー';
-            if (skinsData[userData.currentSkin]) {
+            if (skinsData[userData.currentSkin] && isSkinUnlocked(userData.currentSkin)) {
                 currentName = skinsData[userData.currentSkin].name;
             }
             document.getElementById('home-current-skin').innerText = currentName;
@@ -1180,7 +1250,8 @@
             list.innerHTML = '';
             Object.keys(skinsData).forEach(key => {
                 const skin = skinsData[key];
-                const isUnlocked = userData.unlockedSkins.includes(key);
+                const isUnlocked = isSkinUnlocked(key);
+                if (skin.secret && !isUnlocked) return;
                 const isCurrent = (userData.currentSkin === key);
 
                 const item = document.createElement('div');
@@ -1202,7 +1273,7 @@
         }
 
         function selectSkin(key) {
-            if (userData.unlockedSkins.includes(key)) {
+            if (isSkinUnlocked(key)) {
                 userData.currentSkin = key;
                 saveUserData();
                 openSkinSelectModal();
@@ -1212,6 +1283,8 @@
 
         function getSecretCoins() {
             userData.coins += 99999;
+            unlockAchievement('beetleFinder');
+            checkMilestoneAchievements();
             saveUserData();
             showToast("🪲 カブトムシ発見！ 99,999コイン獲得！");
         }
@@ -1263,10 +1336,14 @@
             }
             userData.currentSkin = pulled;
 
-            userData.achievements.gachaMaster = true;
-            if (pulled === 'god') {
-                userData.achievements.collector = true;
+            userData.stats.gachaCount = (userData.stats.gachaCount || 0) + 1;
+            if (userData.stats.gachaCount >= 3) {
+                unlockAchievement('gachaMaster');
             }
+            if (pulled === 'god') {
+                unlockAchievement('collector');
+            }
+            checkMilestoneAchievements();
             saveUserData();
 
             let skinName = skinsData[pulled] ? skinsData[pulled].name : 'ノーマル';
@@ -1892,14 +1969,10 @@
                     updatePlayerPosition(tIndex, cIndex);
                     
                     userData.coins += 10;
+                    userData.stats.enemiesDefeated = (userData.stats.enemiesDefeated || 0) + 1;
+                    checkMilestoneAchievements();
                     document.getElementById('game-coins').innerText = userData.coins;
                     saveUserData();
-
-                    if (!userData.achievements.firstWin) {
-                        userData.achievements.firstWin = true;
-                        userData.coins += 50;
-                        saveUserData();
-                    }
 
                     showToast(`⚔️ ${clickedCell.name}討伐成功！ パワー+${clickedCell.value} 🪙+10`);
                 } else {
@@ -1919,6 +1992,7 @@
                 }
                 towers[tIndex][cIndex] = { type: 'empty' };
                 updatePlayerPosition(tIndex, cIndex);
+                checkMilestoneAchievements();
             } else if (clickedCell.type === 'potion') {
                 player.value -= clickedCell.value;
                 if (player.value < 1) player.value = 1;
@@ -1947,10 +2021,9 @@
 
             if (enemiesLeft === 0) {
                 const isYarirafi = (currentStage === 99);
-                if (currentStage === 5 && !userData.achievements.stage5) {
-                    userData.achievements.stage5 = true;
-                    userData.coins += 100;
-                }
+                if (currentStage === 5) unlockAchievement('stage5');
+                if (currentStage === 10) unlockAchievement('stage10');
+                if (currentStage === 20) unlockAchievement('stage20');
 
                 const emojiEl = document.getElementById('clear-modal-emoji');
                 const titleEl = document.getElementById('clear-modal-title');
@@ -1985,6 +2058,7 @@
                     victoryTimeouts.push(clearTimer);
                 } else {
                     userData.coins += 30;
+                    checkMilestoneAchievements();
                     saveUserData();
 
                     emojiEl.innerText = '🎉';
@@ -2473,13 +2547,14 @@
 
         function completeStarmanBoss() {
             const newlyUnlockedAch = !userData.achievements.newStarman;
-            const newlyUnlockedSkin = !userData.unlockedSkins.includes('starman');
-
             userData.achievements.newStarman = true;
-            if (newlyUnlockedSkin) {
+
+            const newlyUnlockedSkin = !userData.unlockedSkins.includes('starman');
+            if (newlyUnlockedSkin && userData.achievements.newStarman) {
                 userData.unlockedSkins.push('starman');
             }
             userData.coins += 300;
+            checkMilestoneAchievements();
             saveUserData();
 
             const unlockLines = [];
